@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+yfinance
+python-dotenv
+requests
+pandas
+sqlalchemy
+PyYAML
+feedparser
+Pillow
+pytesseract
+python-multipart

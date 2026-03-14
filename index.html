@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US-STOCK INTELLIGENCE PRO</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.1/dist/lightweight-charts.standalone.production.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-color: #05070a;
+            --sidebar-bg: #0b0e11;
+            --card-bg: #151924;
+            --accent: #2962ff;
+            --success: #089981;
+            --danger: #f23645;
+            --border: #2a2e39;
+            --text-main: #d1d4dc;
+            --text-muted: #868993;
+            --paper: #f4f1ea;
+        }
+
+        body { margin: 0; padding: 0; background-color: var(--bg-color); color: var(--text-main); font-family: 'Inter', sans-serif; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 5px; }
+
+        .header { height: 60px; padding: 0 1.5rem; background: var(--sidebar-bg); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; }
+        .nav-tabs { display: flex; gap: 25px; }
+        .nav-tab { color: var(--text-muted); cursor: pointer; font-size: 13px; font-weight: 800; padding: 20px 0; border-bottom: 2px solid transparent; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px; }
+        .nav-tab.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+
+        .search-box { display: flex; gap: 8px; }
+        input[type="text"], textarea { background: #1e222d; border: 1px solid var(--border); color: white; border-radius: 6px; outline: none; }
+        button { background: var(--accent); color: white; border: none; border-radius: 6px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+        button:hover { opacity: 0.8; }
+
+        #macro-ribbon { background: #000; border-bottom: 1px solid var(--border); display: flex; overflow-x: auto; padding: 12px 1.5rem; gap: 2.5rem; font-size: 12px; scrollbar-width: none; }
+
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; }
+        .tab-content { display: none; width: 100%; flex-direction: column; }
+        .tab-content.active { display: flex; }
+
+        /* Stock Analysis */
+        .stock-container { display: flex; flex-wrap: wrap; width: 100%; }
+        .left-main { flex: 1; min-width: 600px; background: #000; }
+        .right-sidebar { width: 420px; background: var(--sidebar-bg); border-left: 1px solid var(--border); }
+        .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 20px; }
+        .metric-card { background: linear-gradient(145deg, #1e222d, #151924); border: 1px solid var(--border); border-left: 4px solid var(--accent); padding: 18px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); transition: 0.3s; }
+        .metric-card label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 8px; }
+        .metric-card span { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono'; color: #fff; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding: 25px; background: #05070a; }
+        .summary-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .summary-card .card-header { padding: 12px 20px; font-weight: 900; font-size: 14px; color: #fff; }
+        .summary-card .card-body { padding: 20px; font-size: 14px; line-height: 1.8; color: #ddd; }
+        .header-scope { background: #2962ff; }
+        .header-moat { background: #089981; }
+        .header-risk { background: #f23645; }
+        .header-perf { background: #ff9800; }
+
+        /* Newspaper Style */
+        .newspaper-wrapper { background-color: var(--paper); color: #1a1a1a; width: 100%; min-height: 100vh; overflow-y: auto; padding: 3rem; box-sizing: border-box; font-family: 'Noto Serif TC', serif; }
+        .newspaper-header { text-align: center; border-bottom: 5px double #1a1a1a; margin-bottom: 2.5rem; padding-bottom: 1.5rem; }
+        .newspaper-header h1 { font-size: 82px; margin: 0; font-weight: 900; letter-spacing: -4px; color: #000; }
+        .newspaper-meta { display: flex; justify-content: space-between; border-top: 2px solid #1a1a1a; border-bottom: 1px solid #1a1a1a; padding: 10px 0; font-weight: 900; font-size: 15px; margin-top: 5px; }
+        .newspaper-body { width: 100%; }
+        .news-article { break-inside: avoid; margin-bottom: 2.5rem; border-bottom: 1px solid #bbb; padding-bottom: 1.5rem; }
+        .news-article h2 { font-size: 26px; margin: 0; line-height: 1.1; font-weight: 900; cursor: pointer; color: #000; }
+        .news-article p { font-size: 16px; line-height: 1.6; margin-top: 12px; color: #333; }
+
+        /* Market Overview Enhancements */
+        .market-section-title { text-align: center; color: var(--text-muted); font-weight: 800; font-size: 13px; letter-spacing: 3px; margin: 40px 0 20px 0; display: flex; align-items: center; justify-content: center; gap: 15px; }
+        .market-section-title::before, .market-section-title::after { content: ""; height: 1px; width: 60px; background: var(--border); }
+        
+        #today-pulse-container {
+            background: var(--sidebar-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow: hidden;
+            box-sizing: border-box;
+            width: 100%;
+        }
+        .pulse-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 15px; flex-wrap: wrap; gap: 8px; }
+        .pulse-title { font-weight: 900; letter-spacing: 1px; color: var(--accent); font-size: 14px; display: flex; align-items: center; gap: 8px; }
+        .pulse-date { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .pulse-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; width: 100%; box-sizing: border-box; }
+        @media (max-width: 1200px) { .pulse-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px) { .pulse-grid { grid-template-columns: 1fr; } }
+        .pulse-item { display: flex; flex-direction: column; gap: 8px; opacity: 0; transition: all 0.6s ease; padding-left: 15px; min-width: 0; }
+        .pulse-item.fade-in { opacity: 1; }
+        .pulse-tag { font-size: 15px; font-weight: 900; padding: 5px 12px; border-radius: 4px; width: fit-content; margin-bottom: 8px; letter-spacing: 0.5px; }
+        .tag-equity { background: rgba(41, 98, 255, 0.15); color: #2962ff; border-left: 3px solid #2962ff; }
+        .tag-hedge { background: rgba(8, 153, 129, 0.15); color: #089981; border-left: 3px solid #089981; }
+        .tag-commodity { background: rgba(255, 152, 0, 0.15); color: #ff9800; border-left: 3px solid #ff9800; }
+        .tag-rates { background: rgba(156, 39, 176, 0.15); color: #9c27b0; border-left: 3px solid #9c27b0; }
+        .pulse-label { font-size: 13px; font-weight: 800; color: #fff; }
+        .pulse-text { font-size: 14px; line-height: 1.6; color: var(--text-muted); text-align: justify; word-break: break-word; }
+
+        /* Skeleton Shimmer */
+        .skeleton { background: #1e222d; background-image: linear-gradient(90deg, #1e222d 0px, #2a2e39 40px, #1e222d 80px); background-size: 600px; animation: shimmer 2s infinite linear; border-radius: 4px; }
+        @keyframes shimmer { 0% { background-position: -600px; } 100% { background-position: 600px; } }
+        .skeleton-text { height: 14px; margin-bottom: 8px; width: 100%; }
+        .skeleton-tag { height: 18px; width: 60px; margin-bottom: 10px; }
+
+        /* Newspaper Layout Refactor */
+        .news-meta-bar { font-family: 'Inter'; font-size: 12px; font-weight: 700; color: #666; display: flex; justify-content: center; gap: 20px; border-bottom: 1px solid #ddd; padding-bottom: 15px; margin-bottom: 25px; }
+        .lead-story { border-bottom: 3px solid #000; padding-bottom: 30px; margin-bottom: 30px; position: relative; }
+        .lead-story .source-badge { position: absolute; top: 0; right: 0; font-size: 12px; font-weight: 900; padding: 4px 12px; color: #fff; border-radius: 4px; }
+        .lead-story h1 { font-size: 48px; margin: 15px 0; line-height: 1.05; letter-spacing: -2px; }
+        .lead-story .breaking-label { color: var(--danger); font-weight: 900; font-size: 14px; margin-right: 10px; }
+        .news-categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px; }
+        .news-category-section { border-top: 2px solid #000; padding-top: 15px; }
+        .news-category-title { font-size: 18px; font-weight: 900; margin-bottom: 20px; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 5px; display: inline-block; }
+        .news-item { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #eee; }
+        .news-item:last-child { border-bottom: none; }
+        .news-item h3 { font-size: 19px; margin: 0 0 8px 0; line-height: 1.25; cursor: pointer; }
+        .news-item h3:hover { color: var(--accent); }
+        .news-item .meta { font-family: 'Inter'; font-size: 11px; color: #888; display: flex; align-items: center; gap: 10px; }
+        .source-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+        
+        .breaking-tag { background: var(--danger); color: #fff; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+        
+        /* Source Colors */
+        .src-cnbc { color: #2962ff; } .bg-cnbc { background-color: #2962ff; }
+        .src-cnn { color: #c00; } .bg-cnn { background-color: #c00; }
+        .src-yahoo { color: #7b2ff7; } .bg-yahoo { background-color: #7b2ff7; }
+        .src-cnyes { color: #ff6d00; } .bg-cnyes { background-color: #ff6d00; }
+        .src-reuters { color: #ff8000; } .bg-reuters { background-color: #ff8000; }
+
+        .comm-grid-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .macro-grid-container { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        #sector-heatmap-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 20px; }
+        .sector-tile { flex-basis: 40px; min-width: 60px; height: 75px; border-radius: 6px; padding: 10px; display: flex; flex-direction: column; justify-content: center; align-items: center; cursor: pointer; transition: transform 0.2s; position: relative; }
+        .sector-tile:hover { transform: scale(1.03); filter: brightness(1.1); z-index: 5; }
+        .sector-name { font-weight: 800; font-size: 11px; margin-bottom: 2px; color: #fff; text-align: center; line-height: 1.1; }
+        .sector-ticker { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.6); margin-bottom: 2px; }
+        .sector-pct { font-family: 'JetBrains Mono'; font-weight: 700; font-size: 13px; color: #fff; }
+        .sector-tooltip { visibility: hidden; opacity: 0; position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); width: 160px; background: rgba(11, 14, 17, 0.95); color: #fff; padding: 10px; border-radius: 6px; font-size: 12px; z-index: 100; border: 1px solid var(--border); pointer-events: none; transition: opacity 0.3s; text-align: center; box-shadow: 0 10px 25px rgba(0,0,0,0.5); backdrop-filter: blur(5px); }
+        .sector-tile:hover .sector-tooltip { visibility: visible; opacity: 1; }
+        .market-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; }
+        .market-card-header { display: flex; justify-content: space-between; margin-bottom: 5px; align-items: baseline; }
+
+        /* Journal & Research CRUD */
+        .journal-layout { display: flex; width: 100%; height: calc(100vh - 120px); }
+        .journal-list { width: 350px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; }
+        .journal-editor { flex: 1; padding: 40px; background: #05070a; overflow-y: auto; }
+        .note-tab, .research-list-item { padding: 18px 25px; border-bottom: 1px solid #222; cursor: pointer; transition: 0.2s; }
+        .note-tab:hover, .research-list-item:hover { background: #1e222d; }
+        .note-tab.active, .research-list-item.active { background: #1e222d; border-left: 4px solid var(--accent); }
+        .note-tab h4, .research-list-item h4 { margin: 0 0 5px 0; color: #fff; font-size: 16px; font-weight: 700; }
+        .note-tab span, .research-list-item .meta { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono'; }
+
+        /* Knowledge Base Specific */
+        .tag-chip { display:inline-block; padding:3px 10px; border-radius:12px; font-size:11px; font-weight:700; cursor:pointer; transition:0.2s; border:1px solid var(--border); color:var(--text-muted); background:transparent; margin: 2px; }
+        .tag-chip:hover, .tag-chip.active { background:var(--accent); color:#fff; border-color:var(--accent); }
+        .ticker-chip { display:inline-block; padding:4px 12px; border-radius:4px; font-size:12px; font-weight:800; cursor:pointer; background:#1e222d; border:1px solid var(--border); color:var(--accent); font-family:'JetBrains Mono'; transition:0.2s; margin:3px; }
+        .ticker-chip:hover { background:var(--accent); color:#fff; }
+        .research-section { background:var(--card-bg); border:1px solid var(--border); border-radius:10px; margin-bottom:20px; overflow:hidden; }
+        .research-section-header { padding:12px 20px; font-weight:900; font-size:12px; letter-spacing:2px; color:#fff; }
+        /* Watchlist Styles */
+        .watchlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; padding: 25px; }
+        .watchlist-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 12px; transition: 0.3s; }
+        .watchlist-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .group-badge { font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 4px; text-transform: uppercase; }
+        .badge-obs { background: rgba(134, 137, 147, 0.1); color: var(--text-muted); }
+        .badge-buy { background: rgba(41, 98, 255, 0.1); color: var(--accent); }
+        .badge-hold { background: rgba(8, 153, 129, 0.1); color: var(--success); }
+
+        /* Projection Center Styles */
+        .projection-section { padding: 40px; border-bottom: 1px solid var(--border); }
+        .projection-header { font-size: 24px; font-weight: 900; color: #fff; margin-bottom: 30px; display: flex; align-items: center; gap: 15px; }
+        .macro-dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot-green { background: var(--success); box-shadow: 0 0 10px var(--success); }
+        .dot-red { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+        .dot-yellow { background: #ff9800; box-shadow: 0 0 10px #ff9800; }
+        
+        .regime-matrix { width: 400px; height: 400px; border: 2px solid var(--border); position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+        .matrix-cell { border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: rgba(255,255,255,0.2); text-transform: uppercase; letter-spacing: 1px; }
+        .matrix-point { width: 14px; height: 14px; background: var(--accent); border: 3px solid #fff; border-radius: 50%; position: absolute; transform: translate(-50%, -50%); transition: 1s ease; box-shadow: 0 0 20px var(--accent); }
+
+        .scenario-card { background: #111; border: 1px solid #222; border-radius: 12px; padding: 25px; display: flex; flex-direction: column; gap: 15px; border-top: 4px solid #333; }
+        .scenario-bull { border-top-color: var(--success); }
+        .scenario-base { border-top-color: var(--accent); }
+        .scenario-bear { border-top-color: var(--danger); }
+
+        /* River Chart Styles */
+        .river-panel { background: var(--sidebar-bg); border: 1px solid var(--border); border-radius: 12px; display: flex; }
+        .river-main { flex: 1; padding: 25px; }
+        .river-sidebar { width: 280px; border-left: 1px solid var(--border); padding: 25px; }
+        .eps-input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .eps-input-group label { font-size: 11px; font-weight: 800; color: var(--text-muted); }
+        .eps-input-group input { padding: 10px; font-size: 14px; }
+
+        /* Calendar Styles */
+        .calendar-layout { display: flex; height: calc(100vh - 120px); }
+        .calendar-main { flex: 1; display: flex; flex-direction: column; background: #fdfdfb; color: #1a1a1a; font-family: 'Inter', sans-serif; }
+        .calendar-grid { flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); border-top: 1px solid #e5e7eb; border-left: 1px solid #e5e7eb; }
+        .calendar-day { border-right: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; padding: 8px; position: relative; min-height: 100px; background: #fff; transition: background 0.2s; }
+        .calendar-day:hover { background: #f9fafb; }
+        .calendar-day.is-today { background: #f0f7ff; }
+        .day-header { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; color: #6b7280; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .calendar-day.is-today .day-header { color: #1d4ed8; font-weight: 800; }
+        .today-dot { width: 8px; height: 8px; background: #1d4ed8; border-radius: 50%; }
+        
+        .event-tag { font-size: 11px; line-height: 1.4; padding: 3px 7px; border-radius: 6px; margin-bottom: 3px; cursor: pointer; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; border-left: 3px solid rgba(0,0,0,0.1); }
+        .tag-fomc { background: #3730a3; color: #fff; border-left-color: #2e288a; }
+        .tag-inflation { background: #c2410c; color: #fff; border-left-color: #a1360a; }
+        .tag-employment { background: #15803d; color: #fff; border-left-color: #116a32; }
+        .tag-gdp { background: #0369a1; color: #fff; border-left-color: #025785; }
+        .tag-retail { background: #1d4ed8; color: #fff; border-left-color: #1841b3; }
+        .tag-housing { background: #92400e; color: #fff; border-left-color: #7a350c; }
+        .tag-sentiment { background: #7e22ce; color: #fff; border-left-color: #691cad; }
+        .tag-earnings { background: #1f2937; color: #fff; border-left-color: #1a222e; }
+        .tag-econ { background: #e5e7eb; color: #374151; border-left-color: #d1d5db; }
+        .tag-earn { background: #1f2937; color: #fff; border-left-color: #1a222e; }
+
+        .calendar-sidebar { width: 350px; background: #fff; border-left: 1px solid #e5e7eb; padding: 24px; color: #1a1a1a; overflow-y: auto; font-family: 'Inter', sans-serif; }
+        .detail-event-name { font-size: 16px; font-weight: 800; color: #111827; margin-bottom: 4px; line-height: 1.3; }
+        .detail-time { font-size: 11px; color: #9ca3af; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+        .detail-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #eee; font-size: 13px; }
+        .detail-label { color: #6b7280; font-weight: 500; }
+        .detail-value { font-family: 'Courier New', Courier, monospace; font-weight: 600; color: #374151; }
+        .detail-value.actual-bold { font-weight: 900; color: #000; }
+        
+        .btn-today { background: #1d4ed8 !important; color: #fff !important; border-radius: 6px !important; font-weight: 700 !important; }
+
+        /* Modal Styles */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); display: none; justify-content: center; align-items: center; z-index: 2000; }
+        .modal-content { background: var(--card-bg); border: 1px solid var(--border); border-radius: 15px; padding: 35px; width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .modal-content h2 { margin-top: 0; font-size: 20px; font-weight: 900; color: var(--accent); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 800; margin-bottom: 8px; color: var(--text-muted); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+
+    <div id="loading"><div style="width:40px; height:40px; border:4px solid #333; border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite;"></div><div id="load-msg" style="margin-top:20px; font-weight:800; letter-spacing:1px; color:var(--accent);">INTELLIGENCE SYNCING...</div></div>
+    <style>@keyframes spin { to { transform: rotate(360deg); } }</style>
+
+    <div class="header">
+        <div style="display: flex; align-items: center;">
+            <div style="font-weight: 900; letter-spacing: 2px; color: var(--accent); font-size: 22px;">US-STOCK <span style="color:white">PRO</span></div>
+            <div class="nav-tabs" id="main-nav">
+                <div class="nav-tab active" onclick="switchTab('stock')">個股研報</div>
+                <div class="nav-tab" onclick="switchTab('snapshot')">財經快訊</div>
+                <div class="nav-tab" onclick="switchTab('commodities')">市場概覽</div>
+                <div class="nav-tab" onclick="switchTab('watchlist')">監管清單</div>
+                <div class="nav-tab" onclick="switchTab('projection')">推演中心</div>
+                <div class="nav-tab" onclick="switchTab('calendar')">行事曆</div>
+                <div class="nav-tab" onclick="switchTab('notes')">投資日誌</div>
+                <div class="nav-tab" onclick="switchTab('research')">知識庫</div>
+            </div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="ticker-input" placeholder="NVDA, TSLA..." onkeypress="if(event.key==='Enter') searchStock()">
+            <button onclick="searchStock()">ANALYSIS</button>
+        </div>
+    </div>
+
+    <div id="macro-ribbon"></div>
+
+    <div class="main-content">
+        <!-- Tab: Stock Analysis -->
+        <div id="tab-stock" class="tab-content active">
+            <div class="stock-container">
+                <div class="left-main">
+                    <div id="daily-banner" style="padding: 25px;"></div>
+                    <div style="padding: 0 25px 25px 25px; display: flex; justify-content: space-between; align-items: flex-end; background: linear-gradient(to bottom, #0b0e11, #000);">
+                        <div><h1 id="stock-name" style="margin:0; font-size: 42px; font-weight: 900;">美股深度研析</h1><span id="stock-ticker-label" style="color:var(--accent); font-family:'JetBrains Mono'; font-weight:800; font-size:18px;">READY TO SEARCH</span></div>
+                        <div style="text-align:right;"><div id="current-price-box" style="font-family:'JetBrains Mono'; font-weight:900; font-size: 48px; line-height:1;">0.00</div><div id="price-change-box" style="font-weight:800; font-size:18px; margin-top:8px;">+0.00 (0.00%)</div></div>
+                    </div>
+                    <div id="chart-container" style="height: 550px; width: 100%;"></div>
+                    <div class="summary-grid" id="company-cards"></div>
+                </div>
+                <div class="right-sidebar">
+                    <div style="padding: 20px 25px; font-weight: 900; border-bottom: 1px solid var(--border); background:#0b0e11; color:var(--accent);">CORE FINANCIALS</div>
+                    <div class="metric-grid">
+                        <div class="metric-card"><label>Market Cap</label><span id="mkt-cap">---</span></div>
+                        <div class="metric-card"><label>P/E Ratio</label><span id="pe-ratio">---</span></div>
+                        <div class="metric-card"><label>EPS (TTM)</label><span id="eps">---</span></div>
+                        <div class="metric-card"><label>52W High</label><span id="w52-high">---</span></div>
+                        <div class="metric-card"><label>52W Low</label><span id="w52-low">---</span></div>
+                        <div class="metric-card"><label>Total Revenue</label><span id="total-revenue">---</span></div>
+                    </div>
+                    <div style="padding: 25px; border-top: 1px solid var(--border);"><div style="font-weight:900; margin-bottom:15px; color:var(--accent);">AI INTELLIGENCE VIEW</div><div id="stock-ai-summary" style="font-size:14px; line-height:1.8; color:#aaa; background:#111; padding:25px; border-radius:12px; border:1px solid #222;">WAITING...</div></div>
+                    <div id="stock-news-list" style="padding: 25px; flex-grow:1; overflow-y:auto;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: News Snapshot -->
+        <div id="tab-snapshot" class="tab-content">
+            <div class="newspaper-wrapper">
+                <div class="newspaper-header"><h1>THE MARKET TIMES</h1><div class="newspaper-meta"><span>Digital Edition</span><span id="newspaper-date"></span><span>Global Finance</span></div></div>
+                <div class="newspaper-body" id="news-snapshot-body"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Market Overview -->
+        <div id="tab-commodities" class="tab-content">
+            <div id="market-overview-wrapper" style="padding: 30px; width: 100%; overflow-y: auto; box-sizing: border-box; overflow-x: hidden;">
+                <div id="today-pulse-container">
+                    <div class="pulse-header">
+                        <div class="pulse-title">TODAY'S PULSE <span id="pulse-status"></span></div>
+                        <div class="pulse-date" id="pulse-trade-date">-- 收盤分析</div>
+                    </div>
+                    <div class="pulse-grid" id="pulse-content">
+                        <!-- Skeleton placeholders -->
+                        <div class="pulse-item fade-in"><div class="skeleton skeleton-tag"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:80%"></div></div>
+                        <div class="pulse-item fade-in"><div class="skeleton skeleton-tag"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:80%"></div></div>
+                        <div class="pulse-item fade-in"><div class="skeleton skeleton-tag"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:80%"></div></div>
+                        <div class="pulse-item fade-in"><div class="skeleton skeleton-tag"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-text" style="width:80%"></div></div>
+                    </div>
+                </div>
+                <div class="market-section-title">COMMODITIES & CRYPTO</div><div id="comm-cards-grid" class="comm-grid-container"></div>
+                <div class="market-section-title">SECTOR PERFORMANCE</div><div id="sector-heatmap-grid"></div>
+                <div class="market-section-title">MACRO INDICATORS</div><div id="macro-cards-grid" class="macro-grid-container"></div>
+                <div class="market-section-title">ECONOMIC INDICATORS</div><div id="econ-cards-grid" class="macro-grid-container"></div>
+            </div>
+        </div>
+
+        <!-- Tab: Notes -->
+        <div id="tab-notes" class="tab-content">
+            <div class="journal-layout">
+                <div class="journal-list">
+                    <div style="padding: 20px; border-bottom: 1px solid var(--border); display:flex; justify-content:space-between; align-items:center; background:#0b0e11;"><span style="font-weight:900;">MY JOURNAL</span><button onclick="createNewNote()" style="padding:5px 15px; font-size:12px;">+ NEW</button></div>
+                    <div id="notes-list-container" style="overflow-y:auto; flex-grow:1;"></div>
+                </div>
+                <div class="journal-editor">
+                    <div style="max-width:900px; margin:0 auto;">
+                        <input type="text" id="edit-title" placeholder="ENTER NOTE TITLE..." style="width:100%; font-size:36px; font-weight:900; background:transparent; border:none; color:#fff; margin-bottom:20px; outline:none;">
+                        <div style="display:flex; gap:15px; margin-bottom:30px; align-items:center;"><input type="text" id="edit-ticker" placeholder="TICKER" style="width:180px; padding:12px 18px; background:#1e222d; border:1px solid var(--border); color:#fff; border-radius:8px;"><button onclick="saveCurrentNote()">SAVE</button><button id="del-note-btn" onclick="deleteCurrentNote()" style="background:var(--danger); display:none;">DELETE</button></div>
+                        <textarea id="edit-content" rows="20" style="width:100%; background:#111; border:1px solid var(--border); color:#ddd; padding:35px; font-size:17px; line-height:1.9; border-radius:15px; resize:none; outline:none;"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Watchlist -->
+        <div id="tab-watchlist" class="tab-content">
+            <div style="padding: 30px; border-bottom: 1px solid var(--border); background: var(--sidebar-bg); display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <div style="font-weight: 900; font-size: 18px; color: var(--accent);">WATCHLIST</div>
+                    <div class="search-box">
+                        <input type="text" id="add-watchlist-input" placeholder="SYMBOL (e.g. MSFT)" style="width: 200px;">
+                        <button onclick="addToWatchlist()">ADD STOCK</button>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="nav-tab active" style="padding: 8px 15px; background: transparent; border: 1px solid var(--border);" onclick="filterWatchlist('全部')">全部</button>
+                    <button class="nav-tab" style="padding: 8px 15px; background: transparent; border: 1px solid var(--border);" onclick="filterWatchlist('觀察中')">觀察中</button>
+                    <button class="nav-tab" style="padding: 8px 15px; background: transparent; border: 1px solid var(--border);" onclick="filterWatchlist('準備買')">準備買</button>
+                    <button class="nav-tab" style="padding: 8px 15px; background: transparent; border: 1px solid var(--border);" onclick="filterWatchlist('已持有')">已持有</button>
+                </div>
+            </div>
+            <div class="watchlist-grid" id="watchlist-container"></div>
+        </div>
+
+        <!-- Tab: Projection Center -->
+        <div id="tab-projection" class="tab-content">
+            <!-- Section 1: Macro -->
+            <div class="projection-section">
+                <div class="projection-header"><span>I. 總體經濟儀表板</span>
+                    <div style="position:relative; display:inline-block;">
+                        <div id="recession-badge" style="background: rgba(242,54,69,0.1); color: var(--danger); padding: 5px 12px; border-radius: 20px; font-size: 14px; font-weight: 900; cursor:help;">衰退機率: --% ⓘ</div>
+                        <div id="recession-tooltip" style="display:none; position:absolute; top:calc(100% + 8px); right:0; width:280px; background:rgba(11,14,17,0.98); border:1px solid var(--danger); border-radius:10px; padding:14px 16px; z-index:300; box-shadow:0 8px 25px rgba(0,0,0,0.7); font-size:12px; pointer-events:none;"></div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 40px; align-items: flex-start;">
+                    <div style="flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;" id="macro-indicators-dashboard"></div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 15px; letter-spacing: 2px;">BUSINESS CYCLE MATRIX</div>
+                        <div class="regime-matrix">
+                            <div class="matrix-cell" style="border-right:1px solid rgba(255,255,255,0.1); border-bottom:1px solid rgba(255,255,255,0.1);">過熱 (Overheat)</div>
+                            <div class="matrix-cell" style="border-bottom:1px solid rgba(255,255,255,0.1);">擴張 (Expansion)</div>
+                            <div class="matrix-cell" style="border-right:1px solid rgba(255,255,255,0.1);">滯脹 (Stagflation)</div>
+                            <div class="matrix-cell">衰退 (Recession)</div>
+                            <div class="matrix-point" id="regime-point" style="top: 50%; left: 50%;"></div>
+                            <!-- Regime hover tooltip -->
+                            <div id="regime-tooltip" style="display:none; position:absolute; background:rgba(11,14,17,0.97); border:1px solid var(--accent); padding:12px 16px; border-radius:8px; font-size:12px; color:#fff; z-index:200; pointer-events:none; width:180px; left:50%; transform:translateX(-50%); bottom:calc(100% + 10px); box-shadow:0 8px 25px rgba(0,0,0,0.6);"></div>
+                        </div>
+                        <div id="regime-label" style="margin-top: 15px; font-weight: 900; color: var(--accent);">POSITIONING...</div>
+                    </div>
+                </div>
+                <!-- AI Macro Commentary Block -->
+                <div id="macro-ai-commentary" style="margin-top: 25px; background: linear-gradient(135deg, #0d1117, #111827); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 18px 22px; min-height: 44px;"></div>
+                <div style="margin-top: 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px;" id="macro-scenarios-container"></div>
+            </div>
+
+            <!-- Section 2: S&P 500 Paths -->
+            <div class="projection-section">
+                <div class="projection-header">II. 大盤路徑推演 (S&P 500)</div>
+                <div id="sp500-ai-oneliner" style="background:linear-gradient(135deg,#0d1117,#111827); border:1px solid var(--border); border-left:4px solid #ff9800; border-radius:10px; padding:14px 20px; margin-bottom:20px; min-height:36px;"></div>
+                <div style="display: flex; gap: 30px; height: 500px;">
+                    <div style="flex: 1; background: #000; border: 1px solid var(--border); border-radius: 12px; padding: 20px;">
+                        <canvas id="sp500-monte-carlo-chart"></canvas>
+                    </div>
+                    <div style="width: 350px; display: flex; flex-direction: column; gap: 15px;">
+                        <div id="scenario-targets-list"></div>
+                        <div style="flex: 1; background: #111; border-radius: 12px; padding: 20px; display: flex; flex-direction: column;">
+                            <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 10px;">12M FINAL DISTRIBUTION</div>
+                            <div style="flex: 1;"><canvas id="sp500-dist-chart"></canvas></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Stock River Chart -->
+            <div class="projection-section">
+                <div class="projection-header">III. 個股價值河流圖</div>
+                <div style="margin-bottom: 25px; display: flex; gap: 10px; flex-wrap: wrap;" id="river-watchlist-quick"></div>
+                <div class="river-panel">
+                    <div class="river-main">
+                        <div style="height: 500px;"><canvas id="stock-river-chart"></canvas></div>
+                    </div>
+                    <div class="river-sidebar">
+                        <div id="river-stock-info" style="margin-bottom: 30px;"></div>
+                        <div class="eps-input-group">
+                            <label>2025E EPS (Est.)</label>
+                            <input type="number" step="0.01" id="eps-2025-input">
+                        </div>
+                        <div class="eps-input-group">
+                            <label>2026E EPS (Est.)</label>
+                            <input type="number" step="0.01" id="eps-2026-input">
+                        </div>
+                        <button style="width: 100%; margin-bottom: 25px;" onclick="updateRiverChart()">套用假設</button>
+                        <div style="border-top: 1px solid var(--border); padding-top: 20px;">
+                            <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); margin-bottom: 15px;">PE PERCENTILES</div>
+                            <div id="pe-percentiles-display" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Calendar -->
+        <div id="tab-calendar" class="tab-content">
+            <div style="padding: 20px 30px; background: #fff; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <h2 id="calendar-month-label" style="margin: 0; color: #1a1a1a; font-family: 'Noto Serif TC'; font-weight: 900;">2026 MARCH</h2>
+                    <div style="display: flex; gap: 5px;">
+                        <button onclick="changeMonth(-1)" style="background: #eee; color: #333; padding: 5px 12px;">←</button>
+                        <button onclick="changeMonth(1)" style="background: #eee; color: #333; padding: 5px 12px;">→</button>
+                        <button onclick="goToday()" style="background: #eee; color: #333; padding: 5px 12px;">TODAY</button>
+                    </div>
+                </div>
+                <div id="calendar-stats" style="font-size: 14px; color: #666; font-weight: 700;"></div>
+            </div>
+            <div class="calendar-layout">
+                <div class="calendar-main">
+                    <div style="display: grid; grid-template-columns: repeat(7, 1fr); background: #f8f8f8; text-align: center; font-weight: 900; font-size: 12px; padding: 10px 0; border-bottom: 1px solid #ccc;">
+                        <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+                    </div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+                <div class="calendar-sidebar" id="calendar-detail-panel">
+                    <div style="text-align: center; padding: 50px; color: #999;">點擊日期查看事件</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="watchlist-modal" class="modal-overlay">
+            <div class="modal-content">
+                <h2 id="modal-stock-title">EDIT STOCK</h2>
+                <div class="form-group">
+                    <label>分組標籤</label>
+                    <select id="modal-group">
+                        <option value="觀察中">觀察中</option>
+                        <option value="準備買">準備買</option>
+                        <option value="已持有">已持有</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>目標價 (Target Price)</label>
+                    <input type="number" id="modal-target" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>止損價 (Stop Loss)</label>
+                    <input type="number" id="modal-stop" step="0.1">
+                </div>
+                <div class="form-group">
+                    <label>備註 (Note)</label>
+                    <textarea id="modal-note" rows="4"></textarea>
+                </div>
+                <div style="display: flex; gap: 10px; margin-top: 30px;">
+                    <button onclick="saveWatchlistEdit()" style="flex: 1;">SAVE CHANGES</button>
+                    <button onclick="closeWatchlistModal()" style="background: #333; flex: 1;">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Knowledge Base -->
+        <div id="tab-research" class="tab-content">
+            <div id="research-generator" style="padding:20px 30px; background:var(--sidebar-bg); border-bottom:1px solid var(--border);">
+                <div style="display:flex; gap:12px; align-items:center; max-width:800px;"><input type="text" id="research-keyword-input" placeholder="關鍵字，如：AI晶片、半導體供應鏈..." style="flex:1; font-size:15px; padding:12px 18px;" onkeypress="if(event.key==='Enter') generateResearch()"><button onclick="generateResearch()" style="padding:12px 25px; white-space:nowrap;">GENERATE RESEARCH</button></div>
+                <div id="research-progress" style="display:none; margin-top:15px; font-size:13px; color:var(--accent); font-weight:800;"></div>
+            </div>
+            <div class="journal-layout">
+                <div id="research-list-panel" class="journal-list">
+                    <div style="padding:15px; border-bottom:1px solid var(--border);"><input type="text" id="research-search-input" placeholder="搜尋標題..." style="width:100%; box-sizing:border-box; font-size:13px;" oninput="filterResearch()"><div id="research-tag-filters" style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;"></div></div>
+                    <div id="research-list-container" style="overflow-y:auto; flex-grow:1;"></div>
+                </div>
+                <div id="research-content-panel" class="journal-editor">
+                    <div id="research-empty-state" style="text-align:center; padding:80px 0; color:var(--text-muted);"><div style="font-size:48px; margin-bottom:20px;">📚</div><div style="font-weight:800; font-size:16px;">KNOWLEDGE BASE EMPTY</div><div style="margin-top:10px; font-size:13px;">建立您的深度產業研究庫</div></div>
+                    <div id="research-article-view" style="display:none; max-width:900px; margin:0 auto;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let tradingChart, candleSeries, volumeSeries, ma5Series, ma20Series, ma60Series;
+        let selectedNoteId = null, noteList = [];
+        let selectedResearchId = null, researchList = [], activeResearchTag = null;
+        let watchlist = [], currentWatchlistFilter = '全部', editingWatchlistId = null;
+        let sp500Chart = null, sp500DistChart = null, riverChart = null;
+        let riverData = null; // Store current river chart data
+        let calYear = new Date().getFullYear(), calMonth = new Date().getMonth() + 1;
+        // Client-side cache for market overview
+        let commoditiesCache = null, commoditiesCacheTime = 0;
+        const COMMODITIES_TTL = 5 * 60 * 1000; // 5 minutes
+
+        function switchTab(tab) {
+            const tabs = ['stock', 'snapshot', 'commodities', 'watchlist', 'projection', 'calendar', 'notes', 'research'];
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            
+            // Highlight nav tab
+            const navTabs = document.getElementById('main-nav').children;
+            const tabIdx = tabs.indexOf(tab);
+            if (tabIdx !== -1) navTabs[tabIdx].classList.add('active');
+            
+            document.getElementById(`tab-${tab}`).classList.add('active');
+            
+            if (tab === 'snapshot') loadNewsSnapshot();
+            if (tab === 'commodities') loadCommodities();
+            if (tab === 'watchlist') loadWatchlist();
+            if (tab === 'projection') loadProjectionCenter();
+            if (tab === 'calendar') loadCalendar();
+            if (tab === 'notes') loadNotes();
+            if (tab === 'research') loadResearch();
+        }
+
+        // --- Watchlist Logic ---
+        async function loadWatchlist() {
+            try {
+                watchlist = await fetch('/watchlist').then(r => r.json());
+                renderWatchlist();
+            } catch (e) { console.error(e); }
+        }
+        function filterWatchlist(group) {
+            currentWatchlistFilter = group;
+            const btns = document.querySelectorAll('#tab-watchlist .nav-tab');
+            btns.forEach(b => b.classList.toggle('active', b.innerText === group));
+            renderWatchlist();
+        }
+        function renderWatchlist() {
+            const container = document.getElementById('watchlist-container');
+            const filtered = currentWatchlistFilter === '全部' ? watchlist : watchlist.filter(w => w.group_tag === currentWatchlistFilter);
+            container.innerHTML = filtered.map(w => {
+                const isTargetMet = w.target_price && w.current_price >= w.target_price;
+                const isStopMet = w.stop_loss && w.current_price <= w.stop_loss;
+                const distTarget = w.target_price ? ((w.target_price - w.current_price)/w.current_price*100).toFixed(1) : null;
+                const badgeClass = w.group_tag === '觀察中' ? 'badge-obs' : w.group_tag === '準備買' ? 'badge-buy' : 'badge-hold';
+                return `
+                    <div class="watchlist-card">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                            <div>
+                                <div style="font-size:24px; font-weight:900; color:#fff;">${w.symbol}</div>
+                                <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px;">${w.name}</div>
+                                <span class="group-badge ${badgeClass}">${w.group_tag}</span>
+                            </div>
+                            <div style="text-align:right;">
+                                <div style="font-family:'JetBrains Mono'; font-size:20px; font-weight:700; color:#fff;">${w.current_price}</div>
+                                <div style="font-size:12px; font-weight:800; color:${w.pct_change >= 0 ? 'var(--success)' : 'var(--danger)'}">${w.pct_change >= 0 ? '+' : ''}${w.pct_change}%</div>
+                            </div>
+                        </div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; font-size:12px;">
+                            <div style="background:#111; padding:8px; border-radius:6px;">
+                                <div style="color:var(--text-muted); font-size:10px; font-weight:800;">TARGET</div>
+                                <div style="color:${isTargetMet ? 'var(--success)' : '#fff'}; font-weight:700;">
+                                    ${w.target_price || '--'} ${isTargetMet ? '✓' : ''}
+                                    ${distTarget ? `<span style="font-size:10px; font-weight:400; color:var(--text-muted)"> (${distTarget}%)</span>` : ''}
+                                </div>
+                            </div>
+                            <div style="background:#111; padding:8px; border-radius:6px;">
+                                <div style="color:var(--text-muted); font-size:10px; font-weight:800;">STOP LOSS</div>
+                                <div style="color:${isStopMet ? 'var(--danger)' : '#fff'}; font-weight:700;">${w.stop_loss || '--'} ${isStopMet ? '⚠' : ''}</div>
+                            </div>
+                        </div>
+                        <div style="color:var(--text-muted); font-size:13px; line-height:1.4; font-style:italic; margin-top:5px; flex-grow:1;">${w.note || 'No notes...'}</div>
+                        <div style="display:flex; gap:8px; margin-top:10px;">
+                            <button onclick="openWatchlistModal(${w.id})" style="flex:1; padding:6px; font-size:11px; background:#222;">EDIT</button>
+                            <button onclick="deleteWatchlist(${w.id})" style="padding:6px; font-size:11px; background:rgba(242,54,69,0.1); color:var(--danger);">DEL</button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+        async function addToWatchlist() {
+            const symbol = document.getElementById('add-watchlist-input').value.trim().toUpperCase();
+            if (!symbol) return;
+            showLoading(`FETCHING ${symbol}...`);
+            try {
+                const res = await fetch('/watchlist', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ symbol }) });
+                if (!res.ok) throw new Error("Symbol not found");
+                document.getElementById('add-watchlist-input').value = ''; loadWatchlist();
+            } catch (e) { alert(e.message); } finally { hideLoading(); }
+        }
+        function openWatchlistModal(id) {
+            const item = watchlist.find(w => w.id === id); if (!item) return;
+            editingWatchlistId = id; document.getElementById('modal-stock-title').innerText = `EDIT ${item.symbol}`;
+            document.getElementById('modal-group').value = item.group_tag; document.getElementById('modal-target').value = item.target_price || '';
+            document.getElementById('modal-stop').value = item.stop_loss || ''; document.getElementById('modal-note').value = item.note || '';
+            document.getElementById('watchlist-modal').style.display = 'flex';
+        }
+        function closeWatchlistModal() { document.getElementById('watchlist-modal').style.display = 'none'; }
+        async function saveWatchlistEdit() {
+            const payload = { group_tag: document.getElementById('modal-group').value, target_price: parseFloat(document.getElementById('modal-target').value) || null, stop_loss: parseFloat(document.getElementById('modal-stop').value) || null, note: document.getElementById('modal-note').value };
+            await fetch(`/watchlist/${editingWatchlistId}`, { method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
+            closeWatchlistModal(); loadWatchlist();
+        }
+        async function deleteWatchlist(id) { if (confirm("REMOVE?")) { await fetch(`/watchlist/${id}`, { method: 'DELETE' }); loadWatchlist(); } }
+
+        // --- Projection Center Logic ---
+        async function loadProjectionCenter() {
+            showLoading("PROJECTION ENGINE STARTING...");
+            try {
+                const [macro, scenarios, paths] = await Promise.all([
+                    fetch('/macro/overview').then(r => r.json()),
+                    fetch('/macro/scenarios').then(r => r.json()),
+                    fetch('/market/sp500-paths').then(r => r.json())
+                ]);
+                // Recession badge + hover tooltip
+                const recProb = scenarios.recession_prob;
+                document.getElementById('recession-badge').innerText = `衰退機率: ${recProb}% ⓘ`;
+                const macroMap = {};
+                macro.forEach(m => macroMap[m.key] = m);
+                // Recession tooltip: scoring breakdown with point weights (Item C)
+                const ycVal  = macroMap['Yield Curve (10Y-2Y)']?.value ?? null;
+                const hyVal  = macroMap['HY Spread']?.value ?? null;
+                const vixVal = macroMap['VIX']?.value ?? null;
+                const unVal  = macroMap['Unemployment Rate']?.value ?? null;
+                const cpiVal2 = macroMap['CPI']?.value ?? null;
+                const jcM    = macroMap['Jobless Claims'];
+                const jcRising = jcM ? jcM.value > jcM.prev : false;
+                const factors = [
+                    { label: '殖利率倒掛 (10Y-2Y < 0)',   triggered: ycVal !== null && ycVal < 0,    pts: 20, display: ycVal !== null ? `${ycVal.toFixed(2)}%` : '--' },
+                    { label: '深度倒掛 (10Y-2Y < −0.5)',  triggered: ycVal !== null && ycVal < -0.5, pts: 10, display: '' },
+                    { label: 'HY 利差擴大 (> 500 bps)',   triggered: hyVal !== null && hyVal > 500,  pts: 20, display: hyVal !== null ? `${hyVal.toFixed(0)} bps` : '--' },
+                    { label: 'VIX 恐慌 (> 25)',           triggered: vixVal !== null && vixVal > 25, pts: 10, display: vixVal !== null ? vixVal.toFixed(1) : '--' },
+                    { label: 'CPI 通膨 (> 3.5%)',         triggered: cpiVal2 !== null && cpiVal2 > 3.5, pts: 10, display: cpiVal2 !== null ? `${cpiVal2.toFixed(2)}%` : '--' },
+                    { label: '失業率攀升 (> 5.0%)',        triggered: unVal !== null && unVal > 5,    pts: 15, display: unVal !== null ? `${unVal.toFixed(1)}%` : '--' },
+                    { label: '初領失業金趨勢上升',          triggered: jcRising,                       pts: 15, display: jcRising ? '↑ 上升' : '↓ 下降' },
+                ];
+                const totalPts = factors.reduce((s, f) => s + (f.triggered ? f.pts : 0), 0);
+                const factorRows = factors.map(f => `
+                    <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #1c1c1c;">
+                        <span style="color:${f.triggered ? '#ddd' : '#555'};">${f.triggered ? '⚠' : '✓'} ${f.label}</span>
+                        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                            ${f.display ? `<span style="font-family:'JetBrains Mono';font-size:10px;color:${f.triggered ? 'var(--danger)' : '#555'};">${f.display}</span>` : ''}
+                            <span style="font-family:'JetBrains Mono';font-size:11px;font-weight:700;min-width:32px;text-align:right;color:${f.triggered ? 'var(--danger)' : '#444'};">${f.triggered ? `+${f.pts}` : `+0`}</span>
+                        </div>
+                    </div>`).join('');
+                const recTooltip = document.getElementById('recession-tooltip');
+                recTooltip.innerHTML = `
+                    <div style="font-weight:900;color:var(--danger);margin-bottom:10px;font-size:13px;letter-spacing:1px;">衰退機率計分</div>
+                    <div style="font-size:11px;">${factorRows}</div>
+                    <div style="margin-top:10px;padding-top:8px;border-top:1px solid #2a2a2a;display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:11px;color:var(--text-muted);">總分（滿分 100）</span>
+                        <span style="font-family:'JetBrains Mono';font-size:17px;font-weight:900;color:var(--danger);">${totalPts} <span style="font-size:11px;color:#555;">/ 100</span></span>
+                    </div>
+                    <div style="margin-top:4px;font-size:10px;color:#444;">衰退機率 = 總分 × 1%，各因子獨立加分</div>`;
+                const recBadge = document.getElementById('recession-badge');
+                recBadge.addEventListener('mouseenter', () => recTooltip.style.display = 'block');
+                recBadge.addEventListener('mouseleave', () => recTooltip.style.display = 'none');
+
+                // Macro indicators with current + previous value (Item B)
+                document.getElementById('macro-indicators-dashboard').innerHTML = macro.map(m => {
+                    const cur  = typeof m.value === 'number' ? m.value.toFixed(2) : m.value;
+                    const prev = typeof m.prev  === 'number' ? m.prev.toFixed(2)  : '--';
+                    const arrow = m.value > m.prev ? '↑' : m.value < m.prev ? '↓' : '→';
+                    const arrowColor = m.value > m.prev ? 'var(--danger)' : m.value < m.prev ? 'var(--success)' : '#868993';
+                    const borderColor = m.status === 'green' ? 'var(--success)' : m.status === 'red' ? 'var(--danger)' : '#ff9800';
+                    return `
+                    <div style="background:#111; padding:15px; border-radius:10px; display:flex; align-items:center; gap:15px; border-left:4px solid ${borderColor}">
+                        <div class="macro-dot dot-${m.status}"></div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="font-size:10px; font-weight:800; color:var(--text-muted); margin-bottom:2px;">${m.key}</div>
+                            <div style="font-family:'JetBrains Mono'; font-size:18px; font-weight:700; line-height:1.2;">${cur} <span style="font-size:11px; color:var(--text-muted);">${m.unit}</span></div>
+                            <div style="font-family:'JetBrains Mono'; font-size:11px; color:var(--text-muted); margin-top:4px;">前值 ${prev} <span style="color:#555;">${m.unit}</span></div>
+                        </div>
+                        <div style="font-size:20px; font-weight:700; color:${arrowColor}; flex-shrink:0;">${arrow}</div>
+                    </div>`;
+                }).join('');
+
+                // AI macro commentary block
+                if (scenarios.macro_ai_summary) {
+                    const commentaryEl = document.getElementById('macro-ai-commentary');
+                    if (commentaryEl) commentaryEl.innerHTML = `<div style="display:flex; align-items:flex-start; gap:12px;"><div style="font-size:18px; margin-top:2px;">🧠</div><div style="font-size:14px; line-height:1.8; color:#c8cad0;">${scenarios.macro_ai_summary}</div></div>`;
+                }
+
+                // Regime matrix positioning + tooltip
+                const point = document.getElementById('regime-point');
+                document.getElementById('regime-label').innerText = scenarios.quadrant;
+                if (scenarios.quadrant.includes("Expansion")) { point.style.top = "25%"; point.style.left = "75%"; }
+                else if (scenarios.quadrant.includes("Overheat")) { point.style.top = "25%"; point.style.left = "25%"; }
+                else if (scenarios.quadrant.includes("Stagflation")) { point.style.top = "75%"; point.style.left = "25%"; }
+                else { point.style.top = "75%"; point.style.left = "75%"; }
+                // Set tooltip data on the point
+                const gdpV = scenarios.gdp_value != null ? scenarios.gdp_value.toFixed(2) : '--';
+                const cpiV = scenarios.cpi_value != null ? scenarios.cpi_value.toFixed(2) : '--';
+                point.setAttribute('data-gdp', gdpV);
+                point.setAttribute('data-cpi', cpiV);
+                const tooltip = document.getElementById('regime-tooltip');
+                if (tooltip) {
+                    tooltip.innerHTML = `<div style="font-size:11px; font-weight:800; color:var(--accent); margin-bottom:6px;">${scenarios.quadrant}</div><div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;"><div><div style="color:var(--text-muted); font-size:9px;">GDP Growth</div><div style="font-family:'JetBrains Mono'; font-size:14px; font-weight:700; color:${parseFloat(gdpV)>2?'var(--success)':'var(--danger)'};">${gdpV}%</div></div><div><div style="color:var(--text-muted); font-size:9px;">CPI Inflation</div><div style="font-family:'JetBrains Mono'; font-size:14px; font-weight:700; color:${parseFloat(cpiV)>3?'var(--danger)':'var(--success)'};">${cpiV}%</div></div></div><div style="margin-top:8px; font-size:10px; color:var(--text-muted); border-top:1px solid #333; padding-top:6px;">成長動能: <b style="color:#fff;">${parseFloat(gdpV)>2?'↑ 擴張':'↓ 收縮'}</b> | 通膨: <b style="color:#fff;">${parseFloat(cpiV)>3?'↑ 偏高':'↓ 受控'}</b></div>`;
+                    point.addEventListener('mouseenter', () => { tooltip.style.display = 'block'; });
+                    point.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
+                    point.style.cursor = 'pointer';
+                }
+
+                const s = scenarios.scenarios;
+                document.getElementById('macro-scenarios-container').innerHTML = ['bull', 'base', 'bear'].map(k => `
+                    <div class="scenario-card scenario-${k}">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-weight:900; font-size:14px; text-transform:uppercase;">${k} CASE</span><span style="font-family:'JetBrains Mono'; font-size:24px; font-weight:900;">${s[k].probability}%</span></div>
+                        <div style="font-weight:800; font-size:16px;">${s[k].title}</div><div style="font-size:13px; color:var(--text-muted); line-height:1.6;">${s[k].description}</div>
+                        <div style="background:rgba(255,255,255,0.05); padding:10px; border-radius:6px; font-weight:800; color:#fff; text-align:center;">S&P 500: ${s[k].sp500_return}</div>
+                        <div style="font-size:11px; color:var(--danger);"><b>RISK:</b> ${s[k].key_risk}</div></div>`).join('');
+                renderSP500Paths(paths);
+                document.getElementById('river-watchlist-quick').innerHTML = watchlist.map(w => `<button style="background:#222; font-size:11px;" onclick="loadRiverChart('${w.symbol}')">${w.symbol}</button>`).join('');
+                if (watchlist.length > 0) loadRiverChart(watchlist[0].symbol);
+            } catch (e) { console.error(e); } finally { hideLoading(); }
+        }
+        function renderSP500Paths(data) {
+            // Show AI one-liner
+            const oneEl = document.getElementById('sp500-ai-oneliner');
+            if (oneEl && data.ai_oneliner) oneEl.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><span style="font-size:16px;">💬</span><span style="font-size:13px;color:#adb1bd;line-height:1.6;">${data.ai_oneliner}</span></div>`;
+            const ctx = document.getElementById('sp500-monte-carlo-chart').getContext('2d');
+            if (sp500Chart) sp500Chart.destroy();
+            const labels = Array.from({length: 252}, (_, i) => `D+${i}`);
+            sp500Chart = new Chart(ctx, { type: 'line', data: { labels: labels, datasets: [{ label: '樂觀 (90th)', data: data.monte_carlo.percentile_90, borderColor: 'rgba(8, 153, 129, 0.4)', borderWidth: 1, fill: '+1', backgroundColor: 'rgba(41, 98, 255, 0.05)', pointRadius: 0 }, { label: '中位 (50th)', data: data.monte_carlo.percentile_50, borderColor: '#2962ff', borderWidth: 3, fill: false, pointRadius: 0 }, { label: '悲觀 (10th)', data: data.monte_carlo.percentile_10, borderColor: 'rgba(242, 54, 69, 0.4)', borderWidth: 1, fill: false, pointRadius: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { grid: { color: '#1a1a1a' }, ticks: { color: '#666' } } } } });
+            const targets = data.scenario_targets; const tc = {bull: 'var(--success)', base: 'var(--accent)', bear: 'var(--danger)'};
+            document.getElementById('scenario-targets-list').innerHTML = ['bull', 'base', 'bear'].map(k => `<div style="background:#111; padding:15px; border-radius:8px; margin-bottom:10px; border-left:4px solid ${tc[k]};"><div style="font-size:10px; color:var(--text-muted); font-weight:800;">${k.toUpperCase()} TARGET</div><div style="font-family:'JetBrains Mono'; font-size:20px; font-weight:900;">${targets[k].price} <span style="font-size:12px; color:${tc[k]}">${targets[k].return}</span></div></div>`).join('');
+            const distCtx = document.getElementById('sp500-dist-chart').getContext('2d'); if (sp500DistChart) sp500DistChart.destroy();
+            const dist = data.monte_carlo.final_distribution; const min = Math.min(...dist), max = Math.max(...dist); const bins = 20, step = (max - min) / bins; const histogram = Array(bins).fill(0);
+            dist.forEach(v => { const b = Math.min(Math.floor((v - min) / step), bins - 1); histogram[b]++; });
+            sp500DistChart = new Chart(distCtx, { type: 'bar', data: { labels: histogram.map((_, i) => ''), datasets: [{ data: histogram, backgroundColor: 'rgba(41, 98, 255, 0.5)', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { display: false }, y: { display: false } } } });
+        }
+        async function loadRiverChart(symbol) {
+            try {
+                const res = await fetch(`/stock/river-chart/${symbol}`).then(r => r.json()); riverData = res;
+                document.getElementById('river-stock-info').innerHTML = `<div style="font-size:24px; font-weight:900; color:#fff;">${res.symbol}</div><div style="font-size:12px; color:var(--text-muted); margin-bottom:15px;">${res.name}</div><div style="font-family:'JetBrains Mono'; font-size:32px; font-weight:900; color:#fff;">$${res.current_price}</div><div style="font-size:14px; font-weight:800; margin-top:5px;">現在 PE: <span style="color:var(--accent)">${res.current_pe}</span> <span style="color:var(--text-muted); font-size:12px;">(中值: ${res.pe_range.p50})</span></div>`;
+                const est25 = res.eps_estimates.data.find(e => e.year === 2025); const est26 = res.eps_estimates.data.find(e => e.year === 2026);
+                document.getElementById('eps-2025-input').value = est25 ? est25.eps : ''; document.getElementById('eps-2026-input').value = est26 ? est26.eps : '';
+                document.getElementById('pe-percentiles-display').innerHTML = `<div style="display:flex; justify-content:space-between;"><span>90th (High)</span> <b style="color:var(--danger)">${res.pe_range.p90}</b></div><div style="display:flex; justify-content:space-between;"><span>50th (Med)</span> <b style="color:var(--accent)">${res.pe_range.p50}</b></div><div style="display:flex; justify-content:space-between;"><span>10th (Low)</span> <b style="color:var(--success)">${res.pe_range.p10}</b></div>`;
+                updateRiverChart();
+            } catch (e) { console.error(e); }
+        }
+        function updateRiverChart() {
+            if (!riverData) return;
+            const ctx = document.getElementById('stock-river-chart').getContext('2d');
+            if (riverChart) riverChart.destroy();
+
+            const hist = riverData.historical_monthly;
+            const eps25 = parseFloat(document.getElementById('eps-2025-input').value) || riverData.ttm_eps;
+            const eps26 = parseFloat(document.getElementById('eps-2026-input').value) || riverData.ttm_eps;
+            const ttmEps = riverData.ttm_eps || (riverData.current_price / riverData.current_pe);
+
+            // Build X-axis labels: all historical months + forward estimates
+            const labels = hist.map(h => h.date).concat(['2025E', '2026E']);
+            const histLen = hist.length;
+
+            // Actual price line (historical only, no forward points)
+            const priceData = hist.map(h => h.price).concat([null, null]);
+
+            // PE band multiples to display as filled zones
+            // Choose multiples that bracket the stock's historical range
+            const p10 = riverData.pe_range.p10;
+            const p50 = riverData.pe_range.p50;
+            const p90 = riverData.pe_range.p90;
+
+            // Evenly-spaced PE levels across historical percentile range
+            const peLevels = [p10, (p10+p50)/2, p50, (p50+p90)/2, p90].map(v => Math.round(v));
+
+            // For each PE level, compute the band price across all dates
+            // Historical: scale each month's actual price by (peMultiple / that month's PE)
+            // so bands follow the same shape as the price line, just at different valuation levels
+            // Forward: eps_estimate × PE
+            const buildBandData = (peMultiple) => {
+                const hData = hist.map(h => {
+                    if (!h.ttm_eps || h.ttm_eps <= 0) return null;
+                    return parseFloat((h.ttm_eps * peMultiple).toFixed(2));
+                });
+                hData.push(parseFloat((eps25 * peMultiple).toFixed(2)));
+                hData.push(parseFloat((eps26 * peMultiple).toFixed(2)));
+                return hData;
+            };
+
+            // Color scheme: green→blue→orange→red (low→high PE = cheap→expensive)
+            const bandColors = [
+                { border: 'rgba(8, 153, 129, 0.7)', bg: 'rgba(8, 153, 129, 0.07)' },   // pe1→pe2 (very cheap)
+                { border: 'rgba(41, 98, 255, 0.6)', bg: 'rgba(41, 98, 255, 0.08)' },    // pe2→pe3 (fair low)
+                { border: 'rgba(255, 200, 40, 0.6)', bg: 'rgba(255, 200, 40, 0.07)' },  // pe3→pe4 (fair high)
+                { border: 'rgba(242, 54, 69, 0.6)', bg: 'rgba(242, 54, 69, 0.08)' },    // pe4→pe5 (expensive)
+            ];
+
+            // Build datasets: [pe1_line, pe2_line(fill pe1), pe3_line(fill pe2), pe4_line(fill pe3), pe5_line(fill pe4), price]
+            const peBandDatasets = peLevels.map((pe, idx) => ({
+                label: `${pe}x PE`,
+                data: buildBandData(pe),
+                borderColor: idx < bandColors.length ? bandColors[idx].border : 'rgba(200,200,200,0.3)',
+                borderWidth: 1,
+                borderDash: [3, 3],
+                pointRadius: 0,
+                fill: idx > 0 ? '-1' : false,
+                backgroundColor: idx > 0 && idx <= bandColors.length ? bandColors[idx - 1].bg : 'transparent',
+                order: idx + 2
+            }));
+
+            const priceDataset = {
+                label: '實際股價',
+                data: priceData,
+                borderColor: '#ffffff',
+                borderWidth: 2.5,
+                pointRadius: 0,
+                fill: false,
+                order: 1,
+                tension: 0.2
+            };
+
+            riverChart = new Chart(ctx, {
+                type: 'line',
+                data: { labels: labels, datasets: [...peBandDatasets, priceDataset] },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            display: true, position: 'top',
+                            labels: { color: '#868993', font: { size: 10 }, boxWidth: 16, padding: 10 }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(11, 14, 17, 0.97)',
+                            titleColor: '#868993', bodyColor: '#fff', cornerRadius: 6,
+                            callbacks: {
+                                label: ctx => `${ctx.dataset.label}: $${ctx.parsed.y != null ? ctx.parsed.y.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2}) : 'N/A'}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { color: '#111' }, ticks: { color: '#555', maxTicksLimit: 12, maxRotation: 35, font: { size: 10 } } },
+                        y: { grid: { color: '#1a1a1a' }, ticks: { color: '#666', callback: v => '$' + v.toLocaleString() } }
+                    }
+                }
+            });
+        }
+
+        // --- Calendar Logic ---
+        function getEventTagClass(e) {
+            if (e.type === 'earnings') return 'tag-earnings';
+            const n = e.name || '';
+            if (n.includes('利率決議') || n.includes('FOMC')) return 'tag-fomc';
+            if (n.includes('物價') || n.includes('PCE') || n.includes('PPI')) return 'tag-inflation';
+            if (n.includes('就業') || n.includes('非農')) return 'tag-employment';
+            if (n.includes('GDP')) return 'tag-gdp';
+            if (n.includes('零售') || n.includes('耐久')) return 'tag-retail';
+            if (n.includes('新屋') || n.includes('成屋') || n.includes('房')) return 'tag-housing';
+            if (n.includes('信心') || n.includes('消費者信心')) return 'tag-sentiment';
+            return 'tag-econ';
+        }
+
+        async function loadCalendar() {
+            const monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+            const today = new Date();
+            const currentYear = today.getFullYear(), currentMonth = today.getMonth() + 1, currentDay = today.getDate();
+
+            document.getElementById('calendar-month-label').innerText = `${calYear} ${monthNames[calMonth-1]}`;
+            // Highlight Today button
+            const todayBtn = document.querySelector('button[onclick="goToday()"]');
+            if (todayBtn) todayBtn.className = (calYear === currentYear && calMonth === currentMonth) ? 'btn-today' : '';
+
+            const events = await fetch(`/calendar/events?year=${calYear}&month=${calMonth}`).then(r => r.json());
+            const grid = document.getElementById('calendar-grid'); grid.innerHTML = '';
+            const firstDay = new Date(calYear, calMonth - 1, 1).getDay(); const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+            document.getElementById('calendar-stats').innerText = `本月共 ${events.filter(e => e.type === 'economic').length} 重要數據，${events.filter(e => e.type === 'earnings').length} 家財報`;
+            
+            for (let i = 0; i < firstDay; i++) { const cell = document.createElement('div'); cell.className = 'calendar-day'; cell.style.background = '#f9fafb'; grid.appendChild(cell); }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const isToday = calYear === currentYear && calMonth === currentMonth && d === currentDay;
+                const dateStr = `${calYear}-${String(calMonth).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dayEvents = events.filter(e => e.date === dateStr);
+                const cell = document.createElement('div'); 
+                cell.className = `calendar-day ${isToday ? 'is-today' : ''}`; 
+                cell.onclick = () => showCalendarDetail(dateStr, dayEvents);
+                cell.innerHTML = `
+                    <div class="day-header">
+                        ${isToday ? '<div class="today-dot"></div>' : ''}
+                        <span style="${isToday ? 'margin-left:auto' : ''}">${d}</span>
+                    </div>
+                    ${dayEvents.map(e => `<div class="event-tag ${getEventTagClass(e)}">${e.type === 'economic' ? e.name : e.symbol}</div>`).join('')}`;
+                grid.appendChild(cell);
+            }
+        }
+        function showCalendarDetail(date, events) {
+            const panel = document.getElementById('calendar-detail-panel');
+            if (events.length === 0) { panel.innerHTML = `<h3 style="font-family:'Inter'; font-weight:800;">${date}</h3><p style="color:#9ca3af; font-size:14px;">本日無重要事件</p>`; return; }
+            panel.innerHTML = `
+                <h3 style="border-bottom:2px solid #111827; padding-bottom:12px; font-family:'Inter'; font-weight:900; margin-bottom:20px;">${date}</h3>
+                ${events.map(e => `
+                    <div style="margin-bottom:24px; border-bottom:1px solid #f3f4f6; padding-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span class="detail-time">${e.time}</span>
+                            <span style="font-size:10px; font-weight:800; padding:2px 6px; border-radius:4px; background:#f3f4f6; color:#6b7280; text-transform:uppercase;">${e.type === 'economic' ? 'ECON' : 'EARN'}</span>
+                        </div>
+                        <div class="detail-event-name">${e.type === 'economic' ? e.name : e.name + ' (' + e.symbol + ')'}</div>
+                        ${e.type === 'economic' ? `
+                            <div style="margin-top:12px; background:#f9fafb; padding:10px; border-radius:8px;">
+                                <div class="detail-row"><span class="detail-label">前值 (Prev)</span><span class="detail-value">${e.prev || '--'}</span></div>
+                                <div class="detail-row"><span class="detail-label">預測 (Forecast)</span><span class="detail-value">${e.forecast || '--'}</span></div>
+                                <div class="detail-row" style="border-bottom:none;"><span class="detail-label">實際 (Actual)</span><span class="detail-value ${e.actual ? 'actual-bold' : ''}">${e.actual || '--'}</span></div>
+                            </div>
+                        ` : `
+                            <div style="margin-top:10px; display:flex; gap:15px;">
+                                <div style="background:#f0f7ff; padding:8px 12px; border-radius:6px; flex:1;">
+                                    <div style="font-size:10px; color:#1d4ed8; font-weight:800; margin-bottom:2px;">EST. EPS</div>
+                                    <div style="font-family:'Courier New'; font-weight:700;">${e.eps_estimate || '--'}</div>
+                                </div>
+                            </div>
+                        `}
+                    </div>`).join('')}`;
+        }
+        function changeMonth(delta) { calMonth += delta; if (calMonth > 12) { calMonth = 1; calYear++; } if (calMonth < 1) { calMonth = 12; calYear--; } loadCalendar(); }
+        function goToday() { calYear = new Date().getFullYear(); calMonth = new Date().getMonth() + 1; loadCalendar(); }
+
+        // --- Existing Stock Analysis Logic ---
+        function initChart() {
+            const container = document.getElementById('chart-container');
+            tradingChart = LightweightCharts.createChart(container, { layout: { background: { type: 'solid', color: '#000' }, textColor: '#d1d4dc' }, grid: { vertLines: { color: '#111' }, horzLines: { color: '#111' } }, timeScale: { borderColor: '#2a2e39' }, rightPriceScale: { borderColor: '#2a2e39' } });
+            candleSeries = tradingChart.addCandlestickSeries({ upColor: '#089981', downColor: '#f23645', borderVisible: false });
+            candleSeries.priceScale().applyOptions({ scaleMargins: { top: 0.1, bottom: 0.25 } });
+            ma5Series = tradingChart.addLineSeries({ color: '#2962ff', lineWidth: 1.5, title: 'MA5' });
+            ma20Series = tradingChart.addLineSeries({ color: '#ff9800', lineWidth: 1.5, title: 'MA20' });
+            ma60Series = tradingChart.addLineSeries({ color: '#9c27b0', lineWidth: 1.5, title: 'MA60' });
+            volumeSeries = tradingChart.addHistogramSeries({ color: '#26a69a', priceFormat: { type: 'volume' }, priceScaleId: '' });
+            volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
+            new ResizeObserver(() => tradingChart.applyOptions({ width: container.clientWidth, height: container.clientHeight })).observe(container);
+        }
+        async function searchStock() {
+            const t = document.getElementById('ticker-input').value.trim().toUpperCase(); if (!t) return;
+            showLoading(`DECODING ${t}...`);
+            try {
+                const [info, hist, news, summary] = await Promise.all([fetch(`/stock/${t}`).then(r => r.json()), fetch(`/stock/${t}/history`).then(r => r.json()), fetch(`/stock/${t}/news`).then(r => r.json()), fetch(`/stock/${t}/summary`).then(r => r.json())]);
+                document.getElementById('stock-name').innerText = info.name;
+                document.getElementById('stock-ticker-label').innerText = t + " / MARKET DATA";
+                document.getElementById('current-price-box').innerText = info.current_price.toFixed(2);
+                const chg = document.getElementById('price-change-box');
+                chg.innerText = `${info.change > 0 ? '+' : ''}${info.change.toFixed(2)} (${info.pct_change.toFixed(2)}%)`;
+                chg.style.color = info.change >= 0 ? 'var(--success)' : 'var(--danger)';
+                document.getElementById('mkt-cap').innerText = formatLarge(info.market_cap);
+                document.getElementById('pe-ratio').innerText = info.pe_ratio ? info.pe_ratio.toFixed(2) : '---';
+                document.getElementById('eps').innerText = info.eps ? info.eps.toFixed(2) : '---';
+                document.getElementById('w52-high').innerText = info['52w_high'] ? info['52w_high'].toFixed(2) : '---';
+                document.getElementById('w52-low').innerText = info['52w_low'] ? info['52w_low'].toFixed(2) : '---';
+                document.getElementById('total-revenue').innerText = formatLarge(info.revenue);
+                const grid = document.getElementById('company-cards');
+                if (summary.has_data) { grid.innerHTML = `<div class="summary-card"><div class="card-header header-scope">經營範圍</div><div class="card-body">${summary.business_scope}</div></div><div class="summary-card"><div class="card-header header-moat">核心護城河</div><div class="card-body">${summary.moat}</div></div><div class="summary-card"><div class="card-header header-risk">潛在風險</div><div class="card-body">${summary.risks}</div></div><div class="summary-card"><div class="card-header header-perf">財務表現評估</div><div class="card-body">${summary.financial_performance}</div></div>`; }
+                else grid.innerHTML = `<p style="grid-column:1/-1; text-align:center; color:#444; padding:40px;">NO DATA</p>`;
+                document.getElementById('stock-ai-summary').innerText = news.summary?.outlook || 'AI 解析生成中...';
+                document.getElementById('stock-news-list').innerHTML = `<div style="font-weight:900; margin-bottom:15px; color:var(--accent); font-size:12px;">HEADLINES</div>` + news.articles.map(a => `<div style="margin-bottom:18px; border-bottom:1px solid #222; padding-bottom:12px;"><a href="${a.url}" target="_blank" style="color:#fff; text-decoration:none; font-size:14px; font-weight:600; display:block;">${a.headline}</a></div>`).join('');
+                candleSeries.setData(hist);
+                ma5Series.setData(hist.filter(d => d.ma5).map(d => ({ time: d.time, value: d.ma5 })));
+                ma20Series.setData(hist.filter(d => d.ma20).map(d => ({ time: d.time, value: d.ma20 })));
+                ma60Series.setData(hist.filter(d => d.ma60).map(d => ({ time: d.time, value: d.ma60 })));
+                volumeSeries.setData(hist.map(d => ({ time: d.time, value: d.volume, color: d.close >= d.open ? 'rgba(8,153,129,0.4)' : 'rgba(242,54,69,0.4)' })));
+                tradingChart.timeScale().fitContent();
+            } catch (e) { alert("ERROR FETCHING"); } finally { hideLoading(); }
+        }
+
+        async function loadNewsSnapshot() {
+            const body = document.getElementById('news-snapshot-body');
+            body.innerHTML = '<p style="text-align:center; padding:50px;">LOADING MARKET NEWS...</p>';
+            try {
+                const res = await fetch('/market/news-enhanced').then(r => r.json());
+                const news = res.news; if (!news || news.length === 0) { body.innerHTML = '<p style="text-align:center; padding:50px;">NO NEWS FOUND.</p>'; return; }
+                const lead = [...news].sort((a, b) => b.published_ts - a.published_ts)[0]; const otherNews = news.filter(n => n.link !== lead.link);
+                const categories = { market: '美股市場動態', fed: '聯準會/貨幣政策', earnings: '企業財報/業績', commodity: '大宗商品', tw_asia: '台股/亞市', politics: '國際政治', other: '其他' };
+                const getSourceClass = (src) => { if (src.includes('CNBC')) return 'cnbc'; if (src.includes('CNN')) return 'cnn'; if (src.includes('Yahoo')) return 'yahoo'; if (src.includes('鉅亨')) return 'cnyes'; if (src.includes('Reuters')) return 'reuters'; return ''; };
+                const isBreaking = (ts) => (Date.now() / 1000 - ts) < 21600;
+                let html = `<div class="news-meta-bar"><span>共 ${news.length} 則報導</span><span>更新於 ${res.fetched_at}</span><span>自動更新：2 小時</span>${!res.from_cache ? '<span style="color:var(--success)">● 剛剛更新</span>' : ''}</div><div class="lead-story"><span class="source-badge bg-${getSourceClass(lead.source)}">${lead.source}</span>${isBreaking(lead.published_ts) ? '<span class="breaking-label">BREAKING NEWS</span>' : ''}<h1 onclick="window.open('${lead.link}')">${lead.title_zh}</h1><p style="font-size:20px; color:#555; margin-top:15px; font-weight:700;">點擊標題閱讀來自 ${lead.source} 的完整報導。今日市場焦點正在持續發展中...</p></div><div class="news-categories-grid">`;
+                Object.entries(categories).forEach(([key, name]) => {
+                    const catNews = otherNews.filter(n => n.category === key).sort((a, b) => b.published_ts - a.published_ts);
+                    if (catNews.length > 0) { html += `<div class="news-category-section"><div class="news-category-title">${name}</div>${catNews.map(item => `<div class="news-item"><h3 onclick="window.open('${item.link}')">${isBreaking(item.published_ts) ? '<span class="breaking-tag">BREAKING</span>' : ''}${item.title_zh}</h3><div class="meta"><span class="source-dot bg-${getSourceClass(item.source)}"></span><span class="src-${getSourceClass(item.source)}" style="font-weight:900;">${item.source}</span><span>${item.published.split(' ').slice(0, 4).join(' ')}</span></div></div>`).join('')}</div>`; }
+                });
+                html += `</div>`; body.innerHTML = html;
+            } catch (e) { body.innerHTML = '<p style="text-align:center; padding:50px; color:var(--danger);">FAILED TO LOAD NEWS.</p>'; }
+        }
+
+        function renderCommoditiesData(data) {
+            const groups = { comm: ["Gold", "Crude Oil", "Copper", "Wheat", "Corn", "Bitcoin"], sector: ["Technology (XLK)", "Financials (XLF)", "Healthcare (XLV)", "Energy (XLE)", "Consumer Disc (XLY)", "Consumer Staples (XLP)", "Industrials (XLI)", "Utilities (XLU)", "Materials (XLB)", "Real Estate (XLRE)", "Comm Services (XLC)"], macro: ["10Y Yield", "USD Index", "VIX"], econ: ["3M T-Bill", "5Y Yield", "30Y Yield", "Yield Curve (10Y-3M)"] };
+            const sectorWeights = { "Technology (XLK)": 29, "Financials (XLF)": 13, "Healthcare (XLV)": 12, "Consumer Disc (XLY)": 10, "Industrials (XLI)": 8, "Comm Services (XLC)": 8, "Consumer Staples (XLP)": 6, "Energy (XLE)": 4, "Real Estate (XLRE)": 2.5, "Materials (XLB)": 2.5, "Utilities (XLU)": 2.5 };
+            const grids = { comm: document.getElementById('comm-cards-grid'), sector: document.getElementById('sector-heatmap-grid'), macro: document.getElementById('macro-cards-grid'), econ: document.getElementById('econ-cards-grid') };
+            Object.values(grids).forEach(g => g.innerHTML = '');
+            const renderLineCard = (container, name, info, chartIdx, chartHeight, showYAxis = false) => {
+                const isUp = info.pct_change >= 0; const color = isUp ? '#089981' : '#f23645';
+                const card = document.createElement('div'); card.className = 'market-card';
+                const unitLabel = info.unit ? `<span style="font-size:10px;color:var(--text-muted);margin-left:4px;font-family:'Inter';">${info.unit}</span>` : '';
+                card.innerHTML = `<div class="market-card-header"><span style="font-weight:800; color:#fff; font-size:14px;">${name}</span><div style="text-align:right;"><span style="font-family:'JetBrains Mono'; font-weight:700; font-size:20px; color:#fff;">${info.current_price.toLocaleString()}</span>${unitLabel}</div></div><div style="font-size:13px; font-weight:800; color:${color}; margin-bottom:10px;">${isUp ? '▲' : '▼'} ${Math.abs(info.pct_change)}%</div><div style="height:${chartHeight}px;"><canvas id="comm-chart-${chartIdx}"></canvas></div>`;
+                container.appendChild(card);
+                new Chart(document.getElementById(`comm-chart-${chartIdx}`), { type: 'line', data: { labels: info.history.map(h => h.t), datasets: [{ data: info.history.map(h => h.v), borderColor: color, borderWidth: 2, pointRadius: 0, fill: true, backgroundColor: isUp ? 'rgba(8,153,129,0.1)' : 'rgba(242,54,69,0.1)', tension: 0.4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { enabled: true, mode: 'index', intersect: false, backgroundColor: 'rgba(11, 14, 17, 0.95)', titleColor: '#868993', bodyColor: '#fff', cornerRadius: 4, displayColors: false, callbacks: { title: ctx => ctx[0].label, label: ctx => [`Price: ${ctx.parsed.y.toLocaleString()}`, `Change: ${((ctx.parsed.y - info.history[0].v)/info.history[0].v*100).toFixed(2)}%`] } } }, scales: { x: { display: false }, y: { display: showYAxis, grid: { color: '#1a1a2e' }, ticks: { color: '#666', font: { size: 9 }, maxTicksLimit: 4 } } } } });
+            };
+            let chartCounter = 0;
+            Object.entries(data).forEach(([name, info]) => {
+                if (groups.comm.includes(name)) renderLineCard(grids.comm, name, info, chartCounter++, 150);
+                else if (groups.macro.includes(name)) renderLineCard(grids.macro, name, info, chartCounter++, 150, true);
+                else if (groups.econ.includes(name)) {
+                    if (name === "Yield Curve (10Y-3M)") { const isInv = info.current_price < 0; const card = document.createElement('div'); card.className = 'market-card'; if (isInv) card.style.borderColor = 'var(--danger)'; card.innerHTML = `<div style="font-weight:800; font-size:12px; color:var(--text-muted); margin-bottom:15px;">YIELD CURVE (10Y - 3M)</div><div style="font-family:'JetBrains Mono'; font-size:32px; font-weight:900; color:${isInv?'var(--danger)':'var(--success)'}">${info.current_price} <span style="font-size:14px;">bps</span></div><div style="margin-top:10px; font-size:11px; font-weight:800; color:${isInv?'var(--danger)':'var(--success)'}">${isInv?'⚠ INVERTED':'NORMAL CURVE'}</div>`; grids.econ.appendChild(card); }
+                    else renderLineCard(grids.econ, name, info, chartCounter++, 150, true);
+                } else if (groups.sector.includes(name)) {
+                    const pct = info.pct_change; let bgColor = '#0f7a5e'; if (pct >= 2) bgColor = '#0a4a3a'; else if (pct >= 0.5) bgColor = '#0d6b52'; else if (pct < 0 && pct >= -0.5) bgColor = '#5a1a20'; else if (pct < -0.5 && pct >= -2) bgColor = '#7a2028'; else if (pct < -2) bgColor = '#9a2030';
+                    const tile = document.createElement('div'); tile.className = 'sector-tile'; tile.style.backgroundColor = bgColor; tile.style.flexGrow = sectorWeights[name] || 3; tile.innerHTML = `<div class="sector-name">${name.split(' (')[0]}</div><div class="sector-ticker">${name.match(/\((.*?)\)/)?.[1] || ''}</div><div class="sector-pct">${pct >= 0 ? '+' : ''}${pct}%</div><div class="sector-tooltip"><b>${name}</b><br>Price: ${info.current_price}<br>Change: ${pct}%</div>`; grids.sector.appendChild(tile);
+                }
+            });
+        }
+
+        async function loadCommodities() {
+            // Client-side cache: skip commodities API if fresh
+            const now = Date.now();
+            if (!commoditiesCache || (now - commoditiesCacheTime) >= COMMODITIES_TTL) {
+                try {
+                    commoditiesCache = await fetch('/market/commodities').then(r => r.json());
+                    commoditiesCacheTime = Date.now();
+                } catch (e) {}
+            }
+            if (commoditiesCache) renderCommoditiesData(commoditiesCache);
+
+            // AI commentary always fetches (server-side daily cache)
+            try {
+                const comm = await fetch('/market/ai-commentary').then(r => r.json());
+                document.getElementById('pulse-trade-date').innerText = comm.trade_date + ' 收盤分析';
+                document.getElementById('pulse-status').innerHTML = !comm.is_cached ? '<span style="color:var(--success); font-size:10px; margin-left:10px;">● 剛剛生成</span>' : `<span style="color:var(--text-muted); font-size:10px; margin-left:10px;">(生成於 ${comm.generated_at})</span>`;
+                const pulseContent = document.getElementById('pulse-content'); const sections = [{ key: 'equity', label: '權益市場', tag: 'equity' }, { key: 'hedge', label: '避險資產', tag: 'hedge' }, { key: 'commodity', label: '商品能源', tag: 'commodity' }, { key: 'rates', label: '利率環境', tag: 'rates' }];
+                pulseContent.innerHTML = sections.map(s => `<div class="pulse-item" id="pulse-${s.key}"><div class="pulse-tag tag-${s.tag}">${s.label}</div><div class="pulse-text">${comm[s.key]}</div></div>`).join('');
+                setTimeout(() => { sections.forEach((s, idx) => { setTimeout(() => { document.getElementById(`pulse-${s.key}`).classList.add('fade-in'); }, idx * 100); }); }, 50);
+            } catch (e) { document.getElementById('pulse-content').innerHTML = '<p>分析載入失敗</p>'; }
+        }
+
+        async function loadNotes() {
+            const list = await fetch('/notes').then(r => r.json()); noteList = list;
+            document.getElementById('notes-list-container').innerHTML = list.map(n => `<div class="note-tab ${selectedNoteId == n.id ? 'active' : ''}" onclick="selectNoteById(${n.id})"><h4>${n.title || 'UNTITLED DISPATCH'}</h4><span>${n.ticker} • ${new Date(n.created_at).toLocaleDateString()}</span></div>`).join('');
+        }
+        function selectNoteById(id) { const n = noteList.find(x => x.id === id); if (!n) return; selectedNoteId = id; document.getElementById('edit-title').value = n.title || ''; document.getElementById('edit-ticker').value = n.ticker || ''; document.getElementById('edit-content').value = n.content || ''; document.getElementById('del-note-btn').style.display = 'block'; loadNotes(); }
+        function createNewNote() { selectedNoteId = null; document.getElementById('edit-title').value = ''; document.getElementById('edit-ticker').value = ''; document.getElementById('edit-content').value = ''; document.getElementById('del-note-btn').style.display = 'none'; loadNotes(); }
+        async function saveCurrentNote() {
+            const payload = { title: document.getElementById('edit-title').value, ticker: document.getElementById('edit-ticker').value, content: document.getElementById('edit-content').value };
+            if (!payload.ticker || !payload.content) return alert("REQUIRED");
+            await fetch(selectedNoteId ? `/notes/${selectedNoteId}` : '/notes', { method: selectedNoteId ? 'PUT' : 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) }); createNewNote(); loadNotes();
+        }
+        async function deleteCurrentNote() { if (!selectedNoteId) return; if (confirm("DELETE?")) { await fetch(`/notes/${selectedNoteId}`, { method: 'DELETE' }); createNewNote(); loadNotes(); } }
+
+        async function generateResearch() {
+            const keyword = document.getElementById('research-keyword-input').value.trim(); if (!keyword) return;
+            const progress = document.getElementById('research-progress'); progress.style.display = 'block';
+            const steps = ['STEP 1/3  FETCHING NEWS...', 'STEP 2/3  AI ANALYZING...', 'STEP 3/3  SAVING...']; let step = 0;
+            progress.innerText = steps[step]; const stepInterval = setInterval(() => { step = Math.min(step + 1, 2); progress.innerText = steps[step]; }, 3000);
+            try {
+                const res = await fetch('/research/generate', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ keyword }) });
+                const data = await res.json(); progress.innerText = '✓ COMPLETED'; setTimeout(() => { progress.style.display = 'none'; }, 2000); await loadResearch(); selectResearchById(data.id);
+            } catch (e) { progress.innerText = '✗ FAILED'; setTimeout(() => { progress.style.display = 'none'; }, 3000); } finally { clearInterval(stepInterval); }
+        }
+        async function loadResearch(searchText = '', activeTag = null) {
+            let url = `/research?search=${encodeURIComponent(searchText)}`; if (activeTag) url += `&tag=${encodeURIComponent(activeTag)}`;
+            researchList = await fetch(url).then(r => r.json());
+            document.getElementById('research-list-container').innerHTML = researchList.map(a => `<div class="research-list-item ${selectedResearchId == a.id ? 'active' : ''}" onclick="selectResearchById(${a.id})"><h4>${a.title}</h4><div class="meta">${a.keyword} · ${new Date(a.created_at).toLocaleDateString('zh-TW')}</div><div style="margin-top:6px;">${(a.tags || []).map(t => `<span class="tag-chip" style="font-size:10px; padding:2px 8px;">#${t}</span>`).join('')}</div></div>`).join('') || '<div style="padding:30px; text-align:center;">尚無研究</div>';
+            const allTags = [...new Set(researchList.flatMap(a => a.tags || []))];
+            document.getElementById('research-tag-filters').innerHTML = allTags.map(t => `<span class="tag-chip ${activeResearchTag === t ? 'active' : ''}" onclick="toggleResearchTag('${t}')">#${t}</span>`).join('');
+        }
+        function toggleResearchTag(tag) { activeResearchTag = activeResearchTag === tag ? null : tag; filterResearch(); }
+        function filterResearch() { loadResearch(document.getElementById('research-search-input').value, activeResearchTag); }
+        async function selectResearchById(id) {
+            selectedResearchId = id; const article = await fetch(`/research/${id}`).then(r => r.json());
+            document.getElementById('research-empty-state').style.display = 'none'; document.getElementById('research-article-view').style.display = 'block';
+            const sc = { recent: '#2962ff', background: '#089981', players: '#ff9800', risks: '#f23645' }; const sl = { recent: '近期動態', background: '產業背景', players: '關鍵玩家', risks: '風險觀察' };
+            document.getElementById('research-article-view').innerHTML = `
+                <h1 style="font-size:32px; font-weight:900; color:#fff; margin-bottom:15px;">${article.title}</h1>
+                <div style="margin-bottom:20px;">${(article.tickers || []).map(t => `<span class="ticker-chip" onclick="loadStockFromResearch('${t}')">${t}</span>`).join('')}</div>
+                ${['recent', 'background', 'players', 'risks'].map(k => `<div class="research-section"><div class="research-section-header" style="background:${sc[k]};">${sl[k]}</div><div class="research-section-body">${article['section_' + k]}</div></div>`).join('')}
+                <div style="margin-top:30px; border-top:1px solid var(--border); padding-top:20px;"><div style="font-size:11px; color:var(--text-muted); font-weight:800; margin-bottom:12px;">SOURCES</div>${article.sources.map(s => `<div class="source-item"><a href="${s.url}" target="_blank">${s.headline}</a><div style="font-size:11px; margin-top:3px;">${s.source_name}</div></div>`).join('')}</div>
+                <button onclick="deleteResearch(${id})" style="background:var(--danger); margin-top:30px;">DELETE ARTICLE</button>`;
+            loadResearch(document.getElementById('research-search-input').value, activeResearchTag);
+        }
+        function loadStockFromResearch(ticker) { document.getElementById('ticker-input').value = ticker; switchTab('stock'); searchStock(); }
+        async function deleteResearch(id) { if (confirm('DELETE?')) { await fetch(`/research/${id}`, { method: 'DELETE' }); selectedResearchId = null; document.getElementById('research-empty-state').style.display = 'block'; document.getElementById('research-article-view').style.display = 'none'; loadResearch(); } }
+
+        async function loadDailyAnalysis() {
+            try {
+                const data = await fetch('/market/daily-analysis').then(r => r.json());
+                document.getElementById('daily-banner').innerHTML = `<div style="background:linear-gradient(135deg, #1a1f2c 0%, #0b0e11 100%); padding:25px; border-radius:12px; border:1px solid var(--accent); margin-bottom:25px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);"><h2 style="margin:0 0 10px 0; color:var(--accent); font-size:18px; font-weight:900; letter-spacing:1px;">DOW JONES INDUSTRIAL AVERAGE</h2><div style="font-family:'JetBrains Mono'; font-size:32px; font-weight:900; margin-bottom:15px; color:#fff;">${data.price} <span style="font-size:18px; color:${data.pct >= 0 ? 'var(--success)' : 'var(--danger)'}">${data.pct >= 0 ? '+' : ''}${data.change} (${data.pct.toFixed(2)}%)</span></div><p style="margin:0; font-size:15px; line-height:1.8; color:#ddd; font-weight:500;"><b>STRATEGY ANALYSIS:</b> ${data.analysis}</p></div>`;
+            } catch (e) {}
+        }
+        function formatLarge(n) { if (!n) return '---'; if (n >= 1e12) return (n / 1e12).toFixed(2) + 'T'; if (n >= 1e9) return (n / 1e9).toFixed(2) + 'B'; if (n >= 1e6) return (n / 1e6).toFixed(2) + 'M'; return n.toLocaleString(); }
+        function showLoading(msg) { document.getElementById('loading').style.display = 'flex'; document.getElementById('load-msg').innerText = msg; }
+        function hideLoading() { document.getElementById('loading').style.display = 'none'; }
+        async function initPage() {
+            initChart(); loadDailyAnalysis();
+            const macro = await fetch('/market/macro').then(r => r.json());
+            if (Array.isArray(macro)) { document.getElementById('macro-ribbon').innerHTML = macro.map(m => `<span><b style="color:var(--text-muted)">${m.name}</b> ${m.price}${m.unit ? '<span style="color:var(--text-muted);font-size:10px;margin-left:2px;">'+m.unit+'</span>' : ''} <span style="color:${m.pct_change >= 0 ? 'var(--success)' : 'var(--danger)'}">(${m.pct_change.toFixed(2)}%)</span></span>`).join(''); }
+            document.getElementById('newspaper-date').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }).toUpperCase();
+        }
+        window.onload = initPage;
+    </script>
+</body>
+</html>

@@ -1,12 +1,20 @@
-fastapi
-uvicorn
-yfinance
-python-dotenv
-requests
-pandas
-sqlalchemy
-PyYAML
-feedparser
-Pillow
-pytesseract
-python-multipart
+# ── Web framework ─────────────────────────────────────────────────────────────
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-multipart>=0.0.9
+
+# ── Data ──────────────────────────────────────────────────────────────────────
+yfinance>=0.2.38
+pandas>=2.0.0
+numpy>=1.26.0
+
+# ── Database ──────────────────────────────────────────────────────────────────
+sqlalchemy>=2.0.0
+
+# ── Config / Env ──────────────────────────────────────────────────────────────
+python-dotenv>=1.0.0
+PyYAML>=6.0
+
+# ── HTTP / Feed ───────────────────────────────────────────────────────────────
+requests>=2.31.0
+feedparser>=6.0.0

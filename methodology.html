@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>US-STOCK PRO — 系統方法論</title>
+<title>US-STOCK PRO — 系統方法論 v4.0</title>
 <style>
   :root {
     --bg: #05070a;
@@ -14,19 +14,20 @@
     --accent-dim: #1c2d41;
     --text: #e6edf3;
     --muted: #8b949e;
-    --green: #089981;
+    --green: #22c55e;
     --red: #ef4444;
     --yellow: #f59e0b;
-    --orange: #e3813a;
-    --purple: #9c27b0;
+    --orange: #f97316;
+    --purple: #a78bfa;
+    --cyan: #38bdf8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, sans-serif; font-size: 14px; line-height: 1.7; }
-  .page { max-width: 1100px; margin: 0 auto; padding: 48px 24px 100px; }
+  .page { max-width: 1140px; margin: 0 auto; padding: 48px 24px 100px; }
   h1 { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 6px; }
-  h2 { font-size: 1.2rem; font-weight: 700; color: var(--accent); margin: 44px 0 14px;
-       padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-  h3 { font-size: 1rem; font-weight: 600; margin: 22px 0 10px; color: #79c0ff; }
+  h2 { font-size: 1.15rem; font-weight: 700; color: var(--accent); margin: 48px 0 14px;
+       padding-bottom: 8px; border-bottom: 2px solid var(--border); display:flex; align-items:center; gap:10px; }
+  h3 { font-size: 0.98rem; font-weight: 700; margin: 22px 0 10px; color: #79c0ff; }
   p  { color: var(--muted); margin-bottom: 10px; }
   code { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 0.82em;
          background: var(--surface2); padding: 1px 6px; border-radius: 4px;
@@ -42,38 +43,51 @@
   .pos { color: var(--green); }
   .neg { color: var(--red); }
   .neu { color: var(--muted); }
-  .chip { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 0.76em;
-          font-weight: 700; margin-right: 4px; }
-  .chip-b { background: #1c2d41; color: #79c0ff; border: 1px solid #388bfd; }
-  .chip-g { background: #1a3326; color: var(--green); border: 1px solid var(--green); }
-  .chip-r { background: #3d1f1f; color: var(--red); border: 1px solid var(--red); }
-  .chip-y { background: #2e2616; color: var(--yellow); border: 1px solid var(--yellow); }
-  .chip-p { background: #2e1f3e; color: #ce93d8; border: 1px solid var(--purple); }
-  .card { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
-          padding: 18px 20px; margin-bottom: 14px; }
-  .card h3 { margin-top: 0; }
-  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-  @media(max-width:700px) { .cols, .cols3 { grid-template-columns: 1fr; } }
-  .formula { background: #0a0f1a; border: 1px solid var(--accent); border-left: 3px solid var(--accent);
-             border-radius: 8px; padding: 14px 18px; font-family: 'JetBrains Mono', monospace;
-             font-size: 0.84rem; color: #a5d6ff; margin: 12px 0; white-space: pre-wrap; }
-  .note { background: #1c2d41; border-left: 3px solid #79c0ff; padding: 10px 14px;
-          border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 0.86rem; color: var(--muted); }
-  .warn { background: #2e1f10; border-left: 3px solid var(--orange); padding: 10px 14px;
-          border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 0.86rem; color: var(--muted); }
-  .toc { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
-         padding: 20px 26px; margin-bottom: 40px; }
-  .toc ul { list-style: none; column-count: 2; }
-  .toc li { padding: 4px 0; }
-  .toc a { color: #79c0ff; text-decoration: none; font-size: 0.88rem; }
-  .toc a:hover { color: var(--accent); }
-  hr { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
-  .badge { display: inline-block; font-size: 0.7em; background: #1c2d41;
-           color: #79c0ff; border: 1px solid #388bfd; border-radius: 4px;
-           padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
-  .src { font-size: 0.76em; color: var(--muted); }
-  .score-bar { display: inline-block; height: 6px; border-radius: 3px; vertical-align: middle; margin-left: 6px; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:20px; font-size:0.76em; font-weight:700; margin-right:4px; white-space:nowrap; }
+  .chip-b { background:#1c2d41; color:#79c0ff; border:1px solid #388bfd; }
+  .chip-g { background:#1a3326; color:var(--green); border:1px solid var(--green); }
+  .chip-r { background:#3d1f1f; color:var(--red); border:1px solid var(--red); }
+  .chip-y { background:#2e2616; color:var(--yellow); border:1px solid var(--yellow); }
+  .chip-p { background:#2e1f3e; color:#ce93d8; border:1px solid var(--purple); }
+  .chip-o { background:#2e1a0e; color:var(--orange); border:1px solid var(--orange); }
+  .chip-c { background:#0e2430; color:var(--cyan); border:1px solid var(--cyan); }
+  .card { background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
+  .card h3 { margin-top:0; }
+  .cols  { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+  .cols3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:16px; }
+  .cols4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:14px; margin-bottom:16px; }
+  @media(max-width:700px) { .cols,.cols3,.cols4 { grid-template-columns:1fr; } }
+  .formula { background:#0a0f1a; border:1px solid var(--accent); border-left:3px solid var(--accent);
+             border-radius:8px; padding:14px 18px; font-family:'JetBrains Mono',monospace;
+             font-size:0.84rem; color:#a5d6ff; margin:12px 0; white-space:pre-wrap; }
+  .note { background:#1c2d41; border-left:3px solid #79c0ff; padding:10px 14px;
+          border-radius:0 6px 6px 0; margin:10px 0; font-size:0.86rem; color:var(--muted); }
+  .warn { background:#2e1f10; border-left:3px solid var(--orange); padding:10px 14px;
+          border-radius:0 6px 6px 0; margin:10px 0; font-size:0.86rem; color:var(--muted); }
+  .todo { background:#1a0e2e; border:1px solid var(--purple); border-left:4px solid var(--purple);
+          border-radius:8px; padding:14px 18px; margin:12px 0; font-size:0.88rem; color:#ce93d8; }
+  .todo strong { color:#e0b0ff; }
+  .toc { background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+         padding:20px 26px; margin-bottom:40px; }
+  .toc ul { list-style:none; column-count:2; }
+  .toc li { padding:4px 0; }
+  .toc a { color:#79c0ff; text-decoration:none; font-size:0.88rem; }
+  .toc a:hover { color:var(--accent); }
+  hr { border:none; border-top:1px solid var(--border); margin:40px 0; }
+  .badge { display:inline-block; font-size:0.7em; background:#1c2d41;
+           color:#79c0ff; border:1px solid #388bfd; border-radius:4px;
+           padding:1px 6px; margin-left:6px; vertical-align:middle; }
+  .badge-new { background:#1a3326; color:var(--green); border-color:var(--green); }
+  .badge-todo { background:#1a0e2e; color:var(--purple); border-color:var(--purple); }
+  .src { font-size:0.76em; color:var(--muted); }
+  .score-bar { display:inline-block; height:6px; border-radius:3px; vertical-align:middle; margin-left:6px; }
+  .layer-badge { display:inline-flex; align-items:center; gap:6px; padding:3px 12px;
+                 border-radius:6px; font-size:0.78rem; font-weight:800; letter-spacing:0.5px; }
+  .flow-step { display:inline-block; background:#0d1117; border:1px solid #21262d;
+               border-radius:5px; padding:3px 10px; font-size:0.82rem; color:#ccc; }
+  .flow-arrow { color:var(--accent); font-size:1rem; padding:0 4px; }
+  .status-done { color:var(--green); font-size:0.8em; font-weight:700; }
+  .status-todo { color:var(--purple); font-size:0.8em; font-weight:700; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -81,41 +95,87 @@
 <div class="page">
 
   <h1>📊 US-STOCK PRO — 系統方法論</h1>
-  <p class="subtitle">本文件說明 US-STOCK Intelligence Pro 的完整架構、所有模型邏輯、變數定義與計算公式。<br>
-  <span style="color:var(--orange)">v1.0</span> — 技術棧：FastAPI + SQLite + Single-Page HTML + Groq LLM + FRED API + yfinance</p>
+  <p class="subtitle">
+    本文件說明 US-STOCK Intelligence Pro 的完整架構、所有模型邏輯、變數定義與計算公式。<br>
+    <span style="color:var(--orange)">v4.0</span> — 技術棧：FastAPI · SQLite · Single-Page HTML · Groq LLM · FRED API · fredapi · yfinance · Finnhub
+    &nbsp;|&nbsp; <span style="color:var(--green)">● 已實作</span>&nbsp; <span style="color:var(--purple)">◌ 規劃中</span>
+  </p>
 
   <div class="toc">
     <strong style="color:var(--text)">目錄</strong>
     <ul>
       <li><a href="#arch">1. 系統架構</a></li>
-      <li><a href="#macro">2. 總體經濟模型</a></li>
-      <li><a href="#regime">3. 景氣循環四象限</a></li>
+      <li><a href="#hf">2. 總體 HF 5層框架</a></li>
+      <li><a href="#l1">　　L1 總體位置</a></li>
+      <li><a href="#l2">　　L2 政策環境</a></li>
+      <li><a href="#l3">　　L3 行情模式（AI）</a></li>
+      <li><a href="#l4">　　L4 傳導機制</a></li>
+      <li><a href="#l5">　　L5 資產影響矩陣 ✓</a></li>
+      <li><a href="#macro">3. 總體經濟指標</a></li>
       <li><a href="#recession">4. 衰退機率模型</a></li>
-      <li><a href="#scenarios">5. AI 情境分析</a></li>
-      <li><a href="#river">6. 河流圖（PE River Chart）</a></li>
-      <li><a href="#factor">7. 因子雷達模型</a></li>
-      <li><a href="#calendar">8. 財經行事曆</a></li>
-      <li><a href="#cache">9. 快取架構</a></li>
-      <li><a href="#datasource">10. 資料來源</a></li>
+      <li><a href="#scenarios">5. AI 三情境分析</a></li>
+      <li><a href="#allocation">6. 資產配置方向</a></li>
+      <li><a href="#shock">7. 事件衝擊分析</a></li>
+      <li><a href="#sector">8. 板塊資金地圖</a></li>
+      <li><a href="#stock-suite">9. 個股深度分析套件</a></li>
+      <li><a href="#river">　　河流圖</a></li>
+      <li><a href="#factor">　　因子雷達</a></li>
+      <li><a href="#technical">　　技術指標</a></li>
+      <li><a href="#earnings">　　獲利驚喜</a></li>
+      <li><a href="#peer">　　同業比較 ◌</a></li>
+      <li><a href="#buffett">10. 巴菲特估值框架 ✓</a></li>
+      <li><a href="#sector-hf">11. 產業 HF 研究框架 ✓</a></li>
+      <li><a href="#news">12. 財經快訊系統</a></li>
+      <li><a href="#calendar">13. 財經行事曆</a></li>
+      <li><a href="#cache">14. 快取架構</a></li>
+      <li><a href="#datasource">15. 資料來源</a></li>
+      <li><a href="#dalio">16. 達利宏觀作業系統 ✓</a></li>
+      <li><a href="#dalio-l2">　　L2 債務週期（已實作）</a></li>
+      <li><a href="#dalio-l3">　　L3 宏觀引擎（已實作）</a></li>
+      <li><a href="#dalio-alloc">　　動態配置矩陣（已實作）</a></li>
+      <li><a href="#dalio-l1">　　L1 世界秩序 ✓</a></li>
+      <li><a href="#crisis">17. 危機雷達系統 ✓</a></li>
+      <li><a href="#newsintel">18. 開盤情報系統 ✓</a></li>
+      <li><a href="#dailyreport">19. 當日快報系統 ✓</a></li>
+      <li><a href="#invest">20. 可投資標的建議 ✓</a></li>
     </ul>
   </div>
 
   <!-- ─── 1. 系統架構 ─────────────────────────────── -->
-  <h2 id="arch">1. 系統架構</h2>
+  <h2 id="arch">1. 系統架構 <span class="badge badge-new">已實作</span></h2>
   <div class="cols3">
     <div class="card">
       <h3>🖥️ 後端</h3>
-      <p>FastAPI (Python)，單一 <code>main.py</code>（~1200行）。SQLAlchemy ORM + SQLite（<code>notes.db</code>）。所有 API 端點以 <code>/</code> 前綴統一。</p>
+      <p>FastAPI (Python)，<code>main.py</code> 為入口，路由拆分為獨立 Router 模組。SQLAlchemy ORM + SQLite（<code>notes.db</code>）。</p>
     </div>
     <div class="card">
       <h3>🌐 前端</h3>
-      <p>單頁 HTML（<code>index.html</code>，~1000行）。Chart.js + LightweightCharts。無框架，純 vanilla JS，Tab 切換式 SPA。</p>
+      <p>單頁 HTML（<code>index.html</code>）。Chart.js + LightweightCharts。無框架 Vanilla JS，Tab 切換式 SPA。</p>
     </div>
     <div class="card">
       <h3>🤖 AI 層</h3>
-      <p>Groq API，模型 <code>llama-3.3-70b-versatile</code>。所有 AI 呼叫走 <code>ask_ai(prompt, role)</code> 統一封裝。TTL 快取避免重複呼叫。</p>
+      <p>Groq API，模型 <code>llama-3.3-70b-versatile</code>。所有呼叫走 <code>ask_ai(prompt, role)</code> 統一封裝，TTL 快取防重複呼叫。</p>
     </div>
   </div>
+
+  <h3>Router 模組結構</h3>
+  <table>
+    <thead><tr><th>檔案</th><th>路由前綴</th><th>主要功能</th></tr></thead>
+    <tbody>
+      <tr><td><code>routers/stock.py</code></td><td><code>/stock/</code></td><td>個股資料、河流圖、因子雷達、技術指標、獲利驚喜、新聞</td></tr>
+      <tr><td><code>routers/macro.py</code></td><td><code>/macro/</code></td><td>總體指標、HF 5層框架、情境分析、事件衝擊、資產配置</td></tr>
+      <tr><td><code>routers/market.py</code></td><td><code>/market/</code></td><td>市場概覽、板塊地圖、AI 產業新聞、財經快訊</td></tr>
+      <tr><td><code>routers/calendar.py</code></td><td><code>/calendar/</code></td><td>財經行事曆（FRED + Finnhub 財報日）</td></tr>
+      <tr><td><code>routers/ai_routes.py</code></td><td><code>/</code></td><td>自選股、筆記、知識庫研究文章</td></tr>
+      <tr><td><code>routers/buffett.py</code></td><td><code>/buffett/</code></td><td>巴菲特估值掃描、DCF 計算、研究報告生成與管理</td></tr>
+      <tr><td><code>routers/dalio.py</code></td><td><code>/dalio/</code></td><td>達利三層宏觀系統：L2/L3 即時資料、動態配置、歷史 sparkline、Groq 說明</td></tr>
+      <tr><td><code>routers/crisis.py</code></td><td><code>/crisis/</code></td><td>危機雷達：四層壓力分析、歷史相似度向量比對、時間軸機率、Groq 危機評估</td></tr>
+      <tr><td><code>routers/news_intel.py</code></td><td><code>/news/</code></td><td>開盤情報：Yahoo Finance RSS 抓取、Groq 結構化 JSON 分析、情緒分類</td></tr>
+      <tr><td><code>routers/report.py</code></td><td><code>/report/</code></td><td>當日快報：綜合 L1–L3 + 危機雷達 + 開盤情報 → Groq 生成 JSON 快報，存檔 reports/daily/YYYY-MM-DD.json，支援歷史查詢</td></tr>
+      <tr><td><code>routers/sector_hf.py</code></td><td><code>/sector/</code></td><td>產業 HF：4 FRED 產業供需分析 + 8 ETF 動能軌，快照/趨勢/AI 輪動訊號（單一訊號）端點</td></tr>
+      <tr><td><code>routers/invest.py</code></td><td><code>/invest/</code></td><td>可投資標的：12 宏觀主題 × ETF + 個股清單，yfinance 批次報價，15 分鐘快取</td></tr>
+    </tbody>
+  </table>
 
   <h3>主要資料庫 Table</h3>
   <table>
@@ -126,70 +186,250 @@
       <tr><td><code>economic_events</code></td><td>財經行事曆（總經 + 財報）</td><td>每月一次（sentinel 機制）</td></tr>
       <tr><td><code>earnings_events</code></td><td>自選股財報日期</td><td>同上</td></tr>
       <tr><td><code>watchlist</code></td><td>自選股清單</td><td>永久（手動增刪）</td></tr>
-      <tr><td><code>news_cache</code></td><td>新聞快取</td><td>SimpleCache TTL 300s</td></tr>
+      <tr><td><code>company_summaries</code></td><td>AI 產生的個股研究摘要</td><td>TTL 24 小時</td></tr>
+      <tr><td><code>buffett_reports</code></td><td>10節 AI 研究報告（含歷史版本）</td><td>永久保留，多版本可比對</td></tr>
     </tbody>
   </table>
 
-  <!-- ─── 2. 總體指標 ─────────────────────────────── -->
-  <h2 id="macro">2. 總體經濟模型</h2>
-  <p>端點：<code>GET /macro/overview</code>，資料來源：FRED API + yfinance（VIX）。</p>
+  <h3>Top-Down 研究流程</h3>
+  <div class="formula">總體宏觀（Macro HF Tab）
+  L1 總體位置 → L2 政策環境 → L3 AI 行情識別 → L4 傳導機制 → L5 資產影響（已實作）
+  問題：現在市場在哪個環境？
+      ↓
+產業 HF（Sector HF Tab）— 已實作
+  S1 景氣定位（FRED） → S3 供需缺口 → 產業輪動建議 → 受益個股連結
+  問題：哪個產業在這個環境裡最受益？
+      ↓
+個股估值（巴菲特 Tab）— 已實作
+  DCF 安全邊際 → 護城河評分 → Owner Earnings → 10節 AI 研究報告
+  問題：受益產業裡哪支股票被低估？
+      ↓
+個股分析（Stock Tab）— 已實作
+  PE 河流圖 → 因子雷達 → 技術指標 → 獲利驚喜 → 同業比較（規劃中）</div>
+
+  <!-- ─── 2. 總體 HF 5層框架 ────────────────────────── -->
+  <h2 id="hf">2. 總體 HF 5層框架 <span class="badge badge-new">L1–L4 已實作</span></h2>
+  <p>端點：<code>GET /macro/hf-analysis</code>，快取 TTL：6 小時（cache key: <code>hf_analysis_v2</code>）。</p>
+  <p>機構級宏觀分析方法論，由下而上將總體數據轉化為可執行的投資信號。</p>
+
+  <div class="cols4">
+    <div class="card" style="border-top:3px solid #3b82f6;">
+      <h3 style="color:#3b82f6;">L1 · 總體位置</h3>
+      <p>10 項 FRED 指標 → 5 個維度評分 → Business Cycle Matrix 坐標定位</p>
+      <span class="status-done">● 已實作</span>
+    </div>
+    <div class="card" style="border-top:3px solid #f59e0b;">
+      <h3 style="color:#f59e0b;">L2 · 政策環境</h3>
+      <p>Fed 立場 + 殖利率曲線 → 政策環境分類 + 所有選項 pill 顯示</p>
+      <span class="status-done">● 已實作</span>
+    </div>
+    <div class="card" style="border-top:3px solid #22c55e;">
+      <h3 style="color:#22c55e;">L3 · 行情模式</h3>
+      <p>AI（Groq LLaMA-3.3）從 50 種行情模板中選出最符合當前的 3 種，附理由+資產影響</p>
+      <span class="status-done">● 已實作</span>
+    </div>
+    <div class="card" style="border-top:3px solid #f97316;">
+      <h3 style="color:#f97316;">L4 · 傳導機制</h3>
+      <p>18 條傳導鏈知識庫，根據 L2+L3 自動評分選取 5 條最相關，顯示步驟流與資產時滯</p>
+      <span class="status-done">● 已實作</span>
+    </div>
+  </div>
+
+  <!-- L1 -->
+  <h2 id="l1" style="font-size:1rem; margin-top:32px;">L1 · 總體位置 <span class="badge badge-new">已實作</span></h2>
+
+  <h3>維度評分系統（5 維 × 0–10 分）</h3>
+  <table>
+    <thead><tr><th>維度</th><th>涵蓋指標</th><th>方向判斷邏輯</th><th>Canvas 軸</th></tr></thead>
+    <tbody>
+      <tr><td><span style="color:#22c55e;font-weight:700;">成長</span></td><td>GDP、Retail Sales、Jobless Claims</td><td>有效信號 ≥ 2 個向上 → ↑；向下 → ↓</td><td>X 軸（右=強）</td></tr>
+      <tr><td><span style="color:#ef4444;font-weight:700;">通膨</span></td><td>CPI、Core PCE</td><td>同上邏輯</td><td>Y 軸（下=高）</td></tr>
+      <tr><td><span style="color:#f59e0b;font-weight:700;">政策</span></td><td>Fed Funds Rate、Yield Curve</td><td>利率方向 + 殖利率曲線斜率</td><td>—</td></tr>
+      <tr><td><span style="color:#a78bfa;font-weight:700;">風險</span></td><td>HY Spread、VIX（yfinance）</td><td>利差/波動率上升 → ↑ 風險</td><td>—</td></tr>
+      <tr><td><span style="color:#38bdf8;font-weight:700;">流動性</span></td><td>M2 Growth</td><td>M2 YoY% 方向</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>方向判斷函數 <code>_direction(cur, prev)</code></h3>
+  <div class="formula">threshold = 0.5（閾值，避免雜訊）
+if cur - prev > threshold  → ↑
+if prev - cur > threshold  → ↓
+else                       → →（中性）</div>
+
+  <h3>Business Cycle Matrix 坐標 <code>_matrix_score(key, val)</code></h3>
+  <p>用絕對門檻（非相對方向）計算成長軸(X)與通膨軸(Y)，使當前與前期兩個點都可計算，形成趨勢箭頭。</p>
+  <table>
+    <thead><tr><th>指標</th><th>門檻→分數（0–10）</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>GDP</td><td>≥3% → 8.5 / ≥2% → 7.0 / ≥1% → 5.0 / ≥0% → 3.0 / &lt;0% → 1.0</td><td>成長軸正向指標</td></tr>
+      <tr><td>Unemployment Rate</td><td>≤3.5% → 9.0 / ≤4.0% → 7.5 / ≤4.5% → 6.0（反向）</td><td>就業好→成長強</td></tr>
+      <tr><td>CPI / Core PCE</td><td>≤1.5% → 1.5 / ≤2.0% → 3.0 / ≤3.0% → 6.5 / &gt;4% → 9.5</td><td>通膨軸</td></tr>
+    </tbody>
+  </table>
+
+  <div class="formula">成長軸 = average(GDP_score, Unemployment_score)
+通膨軸 = average(CPI_score, CorePCE_score)
+
+矩陣四象限：
+  成長↑ + 通膨↓  → 擴張（右上，最佳環境）
+  成長↑ + 通膨↑  → 過熱（右下，Fed 趨緊）
+  成長↓ + 通膨↑  → 滯脹（左下，最惡劣）
+  成長↓ + 通膨↓  → 衰退（左上，避險為主）
+
+Canvas tooltip：游標靠近圓點 18px 以內顯示座標 + 象限名稱</div>
+
+  <!-- L2 -->
+  <h2 id="l2" style="font-size:1rem; margin-top:32px;">L2 · 政策環境 <span class="badge badge-new">已實作</span></h2>
+
+  <h3>Fed 立場分類</h3>
+  <table>
+    <thead><tr><th>Fed 方向</th><th>殖利率曲線</th><th>Fed Stance</th><th>Policy Env</th></tr></thead>
+    <tbody>
+      <tr><td>↑（升息中）</td><td>任何</td><td>鷹派緊縮（升息中）</td><td>緊縮期 / 滯脹風險</td></tr>
+      <tr><td>→（觀望）且利率&gt;4%</td><td>任何</td><td>中性觀望（暫停期）</td><td>中性觀望</td></tr>
+      <tr><td>↓（降息中）</td><td>≥0</td><td>鴿派寬鬆（降息中）</td><td>寬鬆期（降息+正斜率）</td></tr>
+      <tr><td>↓（降息中）</td><td>&lt;0</td><td>鴿派寬鬆（降息中）</td><td>危機應對（降息+倒掛）</td></tr>
+    </tbody>
+  </table>
+
+  <p>前端以「選項 Pill」形式列出所有 Fed 選項（4 種）與政策環境選項（5 種），當前選項以顏色邊框高亮。</p>
+
+  <!-- L3 -->
+  <h2 id="l3" style="font-size:1rem; margin-top:32px;">L3 · 行情模式（AI 判斷） <span class="badge badge-new">已實作</span></h2>
+
+  <h3>行情模板清單（50 種 × 10 大類）</h3>
+  <table>
+    <thead><tr><th>大類</th><th>行情名稱（5種）</th></tr></thead>
+    <tbody>
+      <tr><td>貨幣政策</td><td>降息牛市 / 升息熊市 / 降息衰退行情 / 寬鬆流動性牛市 / 緊縮流動性熊市</td></tr>
+      <tr><td>經濟周期</td><td>經濟復甦行情 / 經濟過熱行情 / 經濟衰退行情 / 軟著陸行情 / 硬著陸行情</td></tr>
+      <tr><td>通膨</td><td>通膨上升行情 / 通膨下降行情 / 滯脹行情 / 通縮行情 / 成長+通膨同步</td></tr>
+      <tr><td>流動性</td><td>流動性氾濫 / 流動性收縮 / 信用擴張 / 信用緊縮 / 銀行危機行情</td></tr>
+      <tr><td>風險偏好</td><td>Risk-on / Risk-off / 避險資產 / 投機泡沫 / 恐慌拋售</td></tr>
+      <tr><td>資產輪動</td><td>成長股 / 價值股 / 科技股 / 防禦股 / 小型股行情</td></tr>
+      <tr><td>商品周期</td><td>大宗商品牛市 / 能源行情 / 金屬行情 / 農產品行情 / 商品崩跌</td></tr>
+      <tr><td>科技主導</td><td>AI科技行情 / 半導體周期 / 新能源 / 生技行情 / 科技泡沫</td></tr>
+    </tbody>
+  </table>
+
+  <h3>AI Prompt 設計</h3>
+  <div class="formula">輸入：維度摘要 + 政策環境 + 詳細指標清單 + 行情模板清單
+模型：Groq llama-3.3-70b-versatile
+角色：宏觀對沖基金策略師
+
+輸出 JSON 格式：
+{
+  "regimes": [
+    {
+      "name": "行情名稱（來自模板）",
+      "category": "所屬大類",
+      "confidence": 75,           // 0–100
+      "reason": "因為[具體指標]，判斷為XX行情",
+      "asset_impact": {
+        "股市": "↓ 壓力", "債券": "↑ 避險",
+        "黃金": "→",   "能源": "→",   "科技": "↓"
+      },
+      "watch": "接下來需要觀察的指標或事件"
+    }
+  ],
+  "summary": "60字以內綜合說明"
+}</div>
+
+  <!-- L4 -->
+  <h2 id="l4" style="font-size:1rem; margin-top:32px;">L4 · 傳導機制 <span class="badge badge-new">已實作</span></h2>
+
+  <h3>傳導鏈知識庫（18 條 × 6 大類）</h3>
+  <table>
+    <thead><tr><th>類別</th><th>顏色</th><th>傳導鏈名稱</th><th>強度</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip chip-b">貨幣政策</span></td><td style="color:#3b82f6;">█</td><td>升息緊縮鏈 / 降息刺激鏈 / 殖利率倒掛傳導鏈</td><td>5/5 · 5/5 · 4/5</td></tr>
+      <tr><td><span class="chip chip-r">通膨壓力</span></td><td style="color:#ef4444;">█</td><td>通膨加速緊縮鏈 / 滯脹傳導鏈 / 通膨見頂反轉鏈</td><td>4/5 · 5/5 · 4/5</td></tr>
+      <tr><td><span class="chip chip-g">經濟周期</span></td><td style="color:#22c55e;">█</td><td>景氣復甦輪動鏈 / 衰退避險鏈 / 過熱週期轉折鏈</td><td>4/5 · 5/5 · 3/5</td></tr>
+      <tr><td><span class="chip chip-p">流動性信貸</span></td><td style="color:#a78bfa;">█</td><td>流動性寬鬆擴張鏈 / 信用緊縮傳導鏈</td><td>4/5 · 4/5</td></tr>
+      <tr><td><span class="chip chip-y">風險情緒</span></td><td style="color:#f59e0b;">█</td><td>Risk-On 行情鏈 / Risk-Off 避險鏈</td><td>3/5 · 5/5</td></tr>
+      <tr><td><span class="chip chip-c">跨資產</span></td><td style="color:#38bdf8;">█</td><td>油價通膨傳導鏈 / 美元強勢傳導鏈 / AI 科技行情鏈</td><td>3/5 · 3/5 · 4/5</td></tr>
+    </tbody>
+  </table>
+
+  <h3>選取評分邏輯 <code>_build_layer4(layer2, layer3, dimensions)</code></h3>
+  <div class="formula">context = fed_stance + policy_env + regime_names + growth_dir + inflation_dir
+if yield_curve &lt; -0.1 → context += "倒掛"
+
+for each chain in CHAIN_LIBRARY:
+    score = 0
+    for kw in chain.triggers:
+        if kw in context: score += 2
+    // 方向加成
+    if growth_dir == "↓" and chain_id in (衰退/信用緊縮/避險/倒掛鏈): score += 3
+    if growth_dir == "↑" and chain_id in (復甦/風險/流動性/降息鏈):    score += 3
+    if inflation_dir == "↑" and chain_id in (通膨/升息/油價鏈):        score += 3
+    if inflation_dir == "↓" and chain_id in (通膨見頂/降息/Risk-on鏈): score += 3
+
+selected = top_5(sorted by score desc)</div>
+
+  <h3>每條鏈的資料結構</h3>
+  <div class="formula">{
+  id, category, color,
+  name,                    // 傳導鏈名稱
+  steps: [step1..step4],   // 傳導步驟（箭頭流圖）
+  assets: {                // 受影響資產
+    "資產名": { dir: "↑↑/↓/→", lag: "即時/1-3月/財報季" }
+  },
+  strength: 1–5,           // 傳導強度
+  desc,                    // 機制說明（1–2句）
+  triggers: [關鍵字...]    // 觸發關鍵詞，用於評分
+}</div>
+
+  <!-- L5 -->
+  <h2 id="l5" style="font-size:1rem; margin-top:32px;">L5 · 資產影響 <span class="badge badge-todo">尚未開工</span></h2>
+
+  <div class="todo">
+    <strong>◌ 規劃中：L5 結構性資產影響矩陣</strong><br><br>
+    <strong>設計構想：</strong><br>
+    基於 L3 行情 + L4 選出的傳導鏈，生成跨資產的「結構性影響矩陣」：<br><br>
+    <strong>輸出結構：</strong>
+    <ul style="margin-left:18px; margin-top:8px; line-height:2;">
+      <li>資產大類 × 行情環境 二維評分表（美股/美債/黃金/油/美元/新興市場）</li>
+      <li>每格顯示：方向（↑↓→）+ 強度（1–5 格）+ 時間視野（即時/1–3月/季度）</li>
+      <li>「干擾事件」覆蓋層：突發事件可臨時修改矩陣中的單格權重</li>
+      <li>視覺：熱力矩陣，用色階表示正負影響強度</li>
+    </ul>
+    <br>
+    <strong>與 L4 差異：</strong> L4 展示「機制路徑」，L5 展示「最終資產結論」，是決策層輸出。
+  </div>
+
+  <!-- ─── 3. 總體經濟指標 ─────────────────────────── -->
+  <h2 id="macro">3. 總體經濟指標 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /macro/overview</code>，資料來源：FRED API + yfinance（VIX）。快取：DB 6 小時。</p>
 
   <h3>指標清單與 FRED Series ID</h3>
   <table>
-    <thead><tr><th>指標名稱</th><th>FRED Series</th><th>單位</th><th>YoY 換算</th><th>狀態門檻</th></tr></thead>
+    <thead><tr><th>指標名稱</th><th>FRED Series</th><th>單位</th><th>YoY 換算</th><th>燈號門檻</th></tr></thead>
     <tbody>
-      <tr><td>GDP Growth</td><td><code>A191RL1Q225SBEA</code></td><td>%</td><td>已是 QoQ</td><td>綠 >2 / 紅 <0</td></tr>
-      <tr><td>CPI</td><td><code>CPIAUCSL</code></td><td>%</td><td><span class="chip chip-y">需換算</span> YoY%</td><td>綠 <2.5 / 紅 >4</td></tr>
-      <tr><td>Core PCE</td><td><code>PCEPILFE</code></td><td>%</td><td><span class="chip chip-y">需換算</span> YoY%</td><td>綠 <2.5 / 紅 >4</td></tr>
-      <tr><td>Unemployment Rate</td><td><code>UNRATE</code></td><td>%</td><td>直接用</td><td>綠 <4 / 紅 >5.5</td></tr>
-      <tr><td>Fed Funds Rate</td><td><code>FEDFUNDS</code></td><td>%</td><td>直接用</td><td>綠 <3 / 紅 >5</td></tr>
-      <tr><td>Yield Curve (10Y-2Y)</td><td><code>T10Y2Y</code></td><td>%pt</td><td>直接用</td><td>綠 >0 / 紅 <-0.5</td></tr>
-      <tr><td>HY Spread</td><td><code>BAMLH0A0HYM2</code></td><td>bps</td><td>直接用</td><td>綠 <300 / 紅 >500</td></tr>
-      <tr><td>M2 Growth</td><td><code>M2SL</code></td><td>%</td><td>直接用</td><td>綠 >3 / 紅 <0</td></tr>
-      <tr><td>Retail Sales</td><td><code>RSXFS</code></td><td>%</td><td>直接用</td><td>通用</td></tr>
+      <tr><td>GDP Growth</td><td><code>A191RL1Q225SBEA</code></td><td>%</td><td>已是 QoQ ann.</td><td class="pos">綠 &gt;2</td> / <td class="neg">紅 &lt;0</td></tr>
+      <tr><td>CPI</td><td><code>CPIAUCSL</code></td><td>% YoY</td><td>需 YoY 換算</td><td class="pos">綠 &lt;2.5</td> / <td class="neg">紅 &gt;4</td></tr>
+      <tr><td>Core PCE</td><td><code>PCEPILFE</code></td><td>% YoY</td><td>需 YoY 換算</td><td class="pos">綠 &lt;2.5</td> / <td class="neg">紅 &gt;4</td></tr>
+      <tr><td>Unemployment Rate</td><td><code>UNRATE</code></td><td>%</td><td>直接用</td><td class="pos">綠 &lt;4</td> / <td class="neg">紅 &gt;5.5</td></tr>
+      <tr><td>Retail Sales</td><td><code>RSXFS</code></td><td>%</td><td>直接用</td><td>趨勢判斷</td></tr>
       <tr><td>Jobless Claims</td><td><code>ICSA</code></td><td>K</td><td>直接用</td><td>趨勢判斷</td></tr>
-      <tr><td>VIX</td><td>yfinance <code>^VIX</code></td><td>pts</td><td>直接用</td><td>綠 <15 / 紅 >25</td></tr>
+      <tr><td>Fed Funds Rate</td><td><code>FEDFUNDS</code></td><td>%</td><td>直接用</td><td class="pos">綠 &lt;3</td> / <td class="neg">紅 &gt;5</td></tr>
+      <tr><td>Yield Curve 10Y-2Y</td><td><code>T10Y2Y</code></td><td>%pt</td><td>直接用</td><td class="pos">綠 &gt;0</td> / <td class="neg">紅 &lt;-0.5</td></tr>
+      <tr><td>HY Spread</td><td><code>BAMLH0A0HYM2</code></td><td>bps</td><td>直接用</td><td class="pos">綠 &lt;300</td> / <td class="neg">紅 &gt;500</td></tr>
+      <tr><td>M2 Growth</td><td><code>M2SL</code></td><td>%</td><td>直接用</td><td class="pos">綠 &gt;3</td> / <td class="neg">紅 &lt;0</td></tr>
+      <tr><td>VIX</td><td>yfinance <code>^VIX</code></td><td>pts</td><td>直接用</td><td class="pos">綠 &lt;15</td> / <td class="neg">紅 &gt;25</td></tr>
     </tbody>
   </table>
 
   <div class="formula">YoY% 換算公式（適用 CPI、PCE 等指數系列）：
 cur_val  = series.iloc[-1]
-v_12m    = series.iloc[-13]   # 12 個月前
+v_12m    = series.iloc[-13]   // 12 個月前
 YoY%     = (cur_val / v_12m - 1) × 100
 
-prev_val = (series.iloc[-2] / series.iloc[-14] - 1) × 100  # 上月 YoY%</div>
-  <div class="note">判斷是否需要換算：若原始值 > 20，視為指數值，自動套用 YoY 公式。</div>
-
-  <!-- ─── 3. 景氣循環四象限 ─────────────────────────── -->
-  <h2 id="regime">3. 景氣循環四象限</h2>
-  <p>端點：<code>GET /macro/scenarios</code> 回傳欄位 <code>quadrant</code>。</p>
-
-  <h3>複合分數模型</h3>
-  <div class="formula">Growth Score =
-  ΔGDP(YoY%)          × 0.4
-  + Yield Curve(10Y-2Y) × 0.3
-  - HY Spread(/100)     × 0.3
-
-Inflation Score =
-  ΔCPI(YoY%)   × 0.5
-  + ΔOil(YoY%) × 0.3   （無資料時 = 0）
-  + ΔGold(YoY%)× 0.2   （無資料時 = 0）</div>
-
-  <table>
-    <thead><tr><th>Growth Score</th><th>Inflation Score</th><th>象限</th><th>特徵</th></tr></thead>
-    <tbody>
-      <tr><td class="pos">&gt; 0</td><td class="neg">&lt; 0</td><td><span class="chip chip-g">Goldilocks</span></td><td>成長加速、通膨受控，股市最佳環境</td></tr>
-      <tr><td class="pos">&gt; 0</td><td class="pos">&gt; 0</td><td><span class="chip chip-y">Overheating</span></td><td>成長與通膨同升，Fed 趨緊</td></tr>
-      <tr><td class="neg">&lt; 0</td><td class="pos">&gt; 0</td><td><span class="chip chip-r">Stagflation</span></td><td>成長放緩但通膨高，最惡劣組合</td></tr>
-      <tr><td class="neg">&lt; 0</td><td class="neg">&lt; 0</td><td><span class="chip chip-b">Recession</span></td><td>成長與通膨同降，衰退風險最高</td></tr>
-    </tbody>
-  </table>
-
-  <div class="note">宏觀情境乘數（連結四象限與事件衝擊模型）：Stagflation 下 Oil 影響 ×1.5；Goldilocks 下 Equity 影響 ×0.7。</div>
+判斷是否需換算：若原始值 > 20，視為指數值，自動套用 YoY 公式</div>
 
   <!-- ─── 4. 衰退機率 ─────────────────────────────── -->
-  <h2 id="recession">4. 衰退機率模型</h2>
-  <p>函數：<code>calculate_recession_prob(macro_list)</code>，回傳 0–100 的整數分數（即百分比）。</p>
+  <h2 id="recession">4. 衰退機率模型 <span class="badge badge-new">已實作</span></h2>
+  <p>函數：<code>calculate_recession_prob(macro_list)</code>，Rule-based 評分，回傳 0–100%。</p>
 
   <table>
     <thead><tr><th>條件</th><th>門檻</th><th>分數</th><th>邏輯依據</th></tr></thead>
@@ -204,223 +444,813 @@ Inflation Score =
     </tbody>
   </table>
 
-  <div class="formula">衰退機率% = 總分（上限 100）
-例：殖利率倒掛(20) + VIX偏高(10) = 30% 衰退機率</div>
-  <div class="warn">此為規則基礎（Rule-based）評分，非統計迴歸模型。所有條件獨立計分，不考慮交互效應。各條件權重反映歷史上對衰退的領先性，非最佳化參數。</div>
+  <div class="warn">此為規則基礎評分，非統計迴歸模型。條件獨立計分，不考慮交互效應。</div>
 
   <!-- ─── 5. AI 情境分析 ─────────────────────────── -->
-  <h2 id="scenarios">5. AI 情境分析</h2>
-  <p>函數：<code>get_macro_scenarios()</code>，使用 Groq <code>llama-3.3-70b-versatile</code>，每日快取一次。</p>
+  <h2 id="scenarios">5. AI 三情境分析 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /macro/scenarios</code>，每日快取一次（DB）。</p>
 
   <div class="cols">
     <div class="card">
       <h3>三情境生成</h3>
-      <p>Base（基本）/ Bull（樂觀）/ Bear（悲觀）三個未來 12 個月情境，包含總體背景、市場影響、關鍵風險與建議配置。語氣仿高盛宏觀研究報告。</p>
+      <p>Bull（樂觀）/ Base（基本）/ Bear（悲觀）三個未來 12 個月情境，各含：總體背景、市場影響、關鍵風險、建議配置。語氣仿高盛宏觀報告。</p>
     </div>
     <div class="card">
-      <h3>宏觀 AI 總結</h3>
-      <p>兩層次敘述：第一層引用具體數據解釋當前宏觀特徵與成因；第二層基於環境分析提出資產配置啟示。130字以內，不用條列。</p>
+      <h3>四象限 + 宏觀 AI 總結</h3>
+      <p>景氣循環四象限定位（Goldilocks / Overheating / Stagflation / Recession）。AI 130字摘要，引用具體數據。</p>
     </div>
   </div>
 
-  <h3>快取機制</h3>
-  <div class="formula">快取失效條件（任一）：
-  1. macro_scenario_cache 無今日記錄
-  2. cached.macro_ai_summary IS NULL
-  3. cached.gdp_value IS NULL      ← 防止舊版 DB 欄位缺失
+  <!-- ─── 6. 資產配置方向 ──────────────────────────── -->
+  <h2 id="allocation">6. 資產配置方向信號 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /macro/allocation</code>。方向性信號：<span class="pos">↑ 超配</span> / <span class="neu">→ 標配</span> / <span class="neg">↓ 低配</span>。</p>
 
-觸發重新生成後：先刪除舊記錄 → 再寫入新記錄（防重複）</div>
-
-  <!-- ─── 6. 河流圖 ─────────────────────────────── -->
-  <h2 id="river">6. 河流圖（PE River Chart）</h2>
-  <p>端點：<code>GET /stock/river-chart/{symbol}</code>。視覺化個股歷史估值相對自身 PE 分位的位置。</p>
-
-  <h3>PE 分位計算</h3>
-  <div class="formula">從歷史月度資料計算三個分位：
-  p10 = 10th percentile of historical PE
-  p50 = 50th percentile（中位數）
-  p90 = 90th percentile
-
-五條 PE 帶線（均勻五分位）：
-  pe1 = p10
-  pe2 = (p10 + p50) / 2
-  pe3 = p50
-  pe4 = (p50 + p90) / 2
-  pe5 = p90
-  每個值四捨五入至整數</div>
-
-  <h3>PE 帶計算（方案 A：歷史 TTM EPS）</h3>
-  <div class="formula">目標：每個歷史月份用「當時已知的 TTM EPS」計算帶狀價格
-
-資料來源：yfinance quarterly_income_stmt → 'Diluted EPS' row
-建立 monthly_ttm_eps[] 時間序列：
-  每月 TTM = 最近 4 季已公布 EPS 之和（以公布日期為準）
-
-帶狀價格[月] = monthly_ttm_eps[月] × pe_multiple
-
-前向估計（2025E / 2026E）：
-  = eps_input × pe_multiple（用戶可在 UI 輸入假設 EPS）</div>
-
-  <div class="note">若 quarterly EPS 歷史不足（yfinance 通常有 12-16 季），前段月份 fallback 使用最早已知的 TTM EPS。EPS 為負時帶狀價格設為 null，Chart.js 自動跳過不畫。</div>
-
-  <!-- ─── 7. 因子雷達 ─────────────────────────────── -->
-  <h2 id="factor">7. 因子雷達模型（Factor Radar）</h2>
-  <p>端點：<code>GET /stock/factor-radar/{symbol}</code>。五個因子各 0–10 分，資料來源 yfinance <code>ticker.info</code>。</p>
-
-  <div class="cols">
-    <div>
-      <h3>Value（估值）</h3>
-      <table>
-        <thead><tr><th>變數</th><th>yfinance 欄位</th><th>評分邏輯</th></tr></thead>
-        <tbody>
-          <tr><td>P/E</td><td><code>trailingPE</code></td><td>低→高分（&lt;10=9分，&gt;30=1分）</td></tr>
-          <tr><td>P/B</td><td><code>priceToBook</code></td><td>低→高分（&lt;1=9分，&gt;5=1分）</td></tr>
-          <tr><td>EV/EBITDA</td><td><code>enterpriseToEbitda</code></td><td>低→高分（&lt;8=9分，&gt;25=1分）</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3>Growth（成長）</h3>
-      <table>
-        <thead><tr><th>變數</th><th>yfinance 欄位</th><th>評分邏輯</th></tr></thead>
-        <tbody>
-          <tr><td>EPS 成長率</td><td><code>earningsGrowth</code></td><td>高→高分（&gt;30%=9分，&lt;0=1分）</td></tr>
-          <tr><td>營收成長率</td><td><code>revenueGrowth</code></td><td>高→高分（&gt;30%=9分，&lt;0=1分）</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <div class="cols">
-    <div>
-      <h3>Momentum（動能）</h3>
-      <table>
-        <thead><tr><th>變數</th><th>計算方式</th></tr></thead>
-        <tbody>
-          <tr><td>6M 報酬率</td><td>126 交易日收盤價變化率</td></tr>
-          <tr><td>12M 報酬率</td><td>252 交易日收盤價變化率</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div>
-      <h3>Quality（品質）</h3>
-      <table>
-        <thead><tr><th>變數</th><th>yfinance 欄位</th></tr></thead>
-        <tbody>
-          <tr><td>ROE</td><td><code>returnOnEquity</code></td></tr>
-          <tr><td>營業利潤率</td><td><code>operatingMargins</code></td></tr>
-          <tr><td>FCF Yield</td><td><code>freeCashflow / marketCap</code></td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-
-  <h3>Risk（風險） — 分數越高代表風險越低</h3>
+  <h3>象限基礎配置 × 動態修正</h3>
   <table>
-    <thead><tr><th>變數</th><th>yfinance 欄位</th><th>評分邏輯</th></tr></thead>
+    <thead><tr><th>象限</th><th>股票</th><th>債券</th><th>現金</th><th>商品</th><th>黃金</th></tr></thead>
     <tbody>
-      <tr><td>Beta</td><td><code>beta</code></td><td>低→高分（&lt;0.5=9分，&gt;1.5=1分）</td></tr>
-      <tr><td>負債比</td><td><code>debtToEquity</code></td><td>低→高分（&lt;30=9分，&gt;150=1分）</td></tr>
-      <tr><td>年化波動率</td><td>daily std × √252 × 100</td><td>低→高分（&lt;15%=9分，&gt;50%=1分）</td></tr>
+      <tr><td><span class="chip chip-g">Goldilocks</span></td><td class="pos">↑</td><td class="neu">→</td><td class="neg">↓</td><td class="neu">→</td><td class="neu">→</td></tr>
+      <tr><td><span class="chip chip-y">Overheating</span></td><td class="neu">→</td><td class="neg">↓</td><td class="neu">→</td><td class="pos">↑</td><td class="neu">→</td></tr>
+      <tr><td><span class="chip chip-r">Stagflation</span></td><td class="neg">↓</td><td class="neg">↓</td><td class="pos">↑</td><td class="pos">↑</td><td class="pos">↑</td></tr>
+      <tr><td><span class="chip chip-b">Recession</span></td><td class="neg">↓</td><td class="pos">↑</td><td class="pos">↑</td><td class="neg">↓</td><td class="pos">↑</td></tr>
+    </tbody>
+  </table>
+  <div class="note">動態修正：VIX&gt;25 → 現金+1級；CPI&gt;4% → 債券-1級；衰退機率&gt;40% → 股票-1級</div>
+
+  <!-- ─── 7. 事件衝擊分析 ─────────────────────────── -->
+  <h2 id="shock">7. 事件衝擊分析 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>POST /macro/event-shock</code>，接收新聞文字，回傳多維度衝擊向量。</p>
+
+  <div class="cols">
+    <div class="card">
+      <h3>四維度領域 × 半衰期</h3>
+      <table style="margin:0;">
+        <tbody>
+          <tr><td>Geopolitical</td><td class="val">21 天</td></tr>
+          <tr><td>Supply（供應鏈）</td><td class="val">30 天</td></tr>
+          <tr><td>Monetary（貨幣政策）</td><td class="val">7 天</td></tr>
+          <tr><td>Trade（貿易關稅）</td><td class="val">14 天</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Shock Score 計算</h3>
+      <div class="formula" style="margin:0;">5 資產向量（各 -5 到 +5）：
+equity / oil / dollar / gold / rates
+
+Shock Score = √(equity² + oil² + dollar² + gold² + rates²)
+Half-life = Σ(score × halflife) / Σ(score)</div>
+    </div>
+  </div>
+
+  <!-- ─── 8. 板塊資金地圖 ─────────────────────────── -->
+  <h2 id="sector">8. 板塊資金地圖 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /market/sectors</code>，ETF：XLK / XLF / XLV / XLY / XLI / XLC / XLP / XLE / XLB / XLRE / XLU。</p>
+  <div class="formula">漲跌幅計算：
+1D: (close[-1] / close[-2] - 1) × 100
+5D / 1M: (close[-1] / close[0]  - 1) × 100（取對應期間頭尾）</div>
+
+  <!-- ─── 9. 個股深度分析套件 ─────────────────────── -->
+  <h2 id="stock-suite">9. 個股深度分析套件 <span class="badge badge-new">已實作</span></h2>
+  <p>個股研報頁下方有 4 個子分頁切換：<code>switchStockTab('river'|'radar'|'tech'|'earn')</code>。搜尋股票後自動載入全部。</p>
+
+  <h2 id="river" style="font-size:1rem; margin-top:24px;">9.1 河流圖 PE River Chart <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /stock/river-chart/{symbol}</code>，快取 TTL：3600 秒。</p>
+
+  <div class="formula">PE 五分位帶線：
+  pe1 = p10th    pe2 = (p10+p50)/2    pe3 = p50
+  pe4 = (p50+p90)/2    pe5 = p90th
+
+帶狀價格[月] = TTM_EPS × pe_multiple
+前向估計：user_eps_input × pe_multiple</div>
+  <div class="warn">⚠ 現行實作使用當前 TTM EPS 回推所有歷史月份（技術債）。若個股 EPS 高速成長（如 AI 股），歷史 PE 帶會系統性低估。計劃以 quarterly_income_stmt 建立 monthly TTM EPS 歷史序列修正。</div>
+
+  <h2 id="factor" style="font-size:1rem; margin-top:24px;">9.2 因子雷達模型 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /stock/factor-radar/{symbol}</code>，回傳 <code>scores{}</code> + <code>details{}</code> 兩個物件。</p>
+
+  <table>
+    <thead><tr><th>因子</th><th>子指標（yfinance 欄位）</th><th>評分方向</th><th>前端細節顯示</th></tr></thead>
+    <tbody>
+      <tr><td><span style="color:#f6ad55;">Value 估值</span></td><td>trailingPE / priceToBook / enterpriseToEbitda</td><td>低→高分</td><td>PE xx / PB xx</td></tr>
+      <tr><td><span style="color:#68d391;">Growth 成長</span></td><td>earningsGrowth / revenueGrowth</td><td>高→高分</td><td>EPS成長 xx% / 營收 xx%</td></tr>
+      <tr><td><span style="color:#63b3ed;">Momentum 動能</span></td><td>6M / 12M 歷史報酬率（計算）</td><td>高→高分</td><td>6M xx% / 12M xx%</td></tr>
+      <tr><td><span style="color:#b794f4;">Quality 品質</span></td><td>returnOnEquity / operatingMargins / FCF Yield</td><td>高→高分</td><td>ROE xx% / 利潤率 xx%</td></tr>
+      <tr><td><span style="color:#fc8181;">Risk 風險</span></td><td>beta / debtToEquity / 年化波動率（std×√252）</td><td>低→高分</td><td>Beta xx / 波動 xx%</td></tr>
+    </tbody>
+  </table>
+  <div class="note">無法取得的欄位設為 5（中性分），各因子最終分數 = 有效子項目的平均值。</div>
+
+  <h2 id="technical" style="font-size:1rem; margin-top:24px;">9.3 技術指標模組 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /stock/technicals/{symbol}</code>，資料來源 yfinance <code>history(period="2y")</code>，快取 300 秒。</p>
+
+  <table>
+    <thead><tr><th>指標</th><th>公式</th><th>前端燈號</th></tr></thead>
+    <tbody>
+      <tr><td>RSI 14</td><td>Wilder 平滑法，14 日</td><td>&gt;70 超買（紅）/ &lt;30 超賣（綠）/ 中性（黃）</td></tr>
+      <tr><td>MA 黃金/死亡交叉</td><td>MA50 vs MA200</td><td>MA50&gt;MA200 → 黃金交叉（綠）</td></tr>
+      <tr><td>52W 位置 %</td><td>(price - 52W_low) / (52W_high - 52W_low) × 100</td><td>直接顯示百分位</td></tr>
+      <tr><td>成交量趨勢</td><td>10日均量 vs 30日均量變化率</td><td>&gt;+20% 量增 / &lt;-20% 量縮</td></tr>
+      <tr><td>MACD (12,26,9)</td><td>EMA12 - EMA26 / Signal = 9日EMA / Hist = MACD - Signal</td><td>圖表：柱+雙線</td></tr>
+      <tr><td>BB %B (20,2)</td><td>(price - Lower) / (Upper - Lower)</td><td>&gt;0.8 觸上軌 / &lt;0.2 觸下軌</td></tr>
     </tbody>
   </table>
 
-  <div class="formula">各因子分數 = 各子項目平均（有值的欄位才納入計算）
-無法取得的欄位 → 該子項設為 5（中性分），不讓整個因子失效
+  <h2 id="earnings" style="font-size:1rem; margin-top:24px;">9.4 獲利驚喜歷史 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /stock/{ticker}/earnings-surprise</code>，資料來源：Finnhub，最近 8 季。快取 TTL：21600 秒（6h）。</p>
 
-快取：stock_cache TTL 120 秒</div>
+  <div class="formula">Finnhub API: /stock/earnings?symbol={ticker}&token={key}
+回傳欄位：period / estimate / actual / surprisePercent
 
-  <!-- ─── 8. 財經行事曆 ─────────────────────────── -->
-  <h2 id="calendar">8. 財經行事曆</h2>
-  <p>端點：<code>GET /calendar/events?year=&month=</code>。合併總經數據發布日與自選股財報日。</p>
+前端：Chart.js 混合圖（實際EPS柱+預期EPS柱+Surprise%折線）
+  - 實際 > 預期 → 綠色柱
+  - 實際 < 預期 → 紅色柱
+  - Surprise% 折線（右軸）</div>
+  <div class="note">部分小型股或非美股在 Finnhub 無分析師預期數據，前端顯示 📭 說明文字而非空白。</div>
 
-  <h3>總經數據來源：FRED API Release Dates</h3>
+  <h2 id="peer" style="font-size:1rem; margin-top:24px;">9.5 同業比較 <span class="badge badge-todo">尚未開工</span></h2>
+  <div class="todo">
+    <strong>◌ 規劃中：Peer Comparison（同業估值比較）</strong><br><br>
+    <strong>設計構想：</strong>
+    <ul style="margin-left:18px; margin-top:8px; line-height:2;">
+      <li>同板塊代表股（5–8 支）的 PE / PB / EV/EBITDA / ROE / 成長率對比</li>
+      <li>散點圖：X = 成長率，Y = PE，氣泡大小 = 市值（識別 PEG 機會）</li>
+      <li>資料來源：yfinance <code>ticker.info</code>（同現有因子雷達）</li>
+      <li>端點規劃：<code>GET /stock/peer-comparison/{ticker}</code></li>
+    </ul>
+  </div>
+
+  <!-- ─── 10. 巴菲特估值框架 ──────────────────────── -->
+  <h2 id="buffett">10. 巴菲特估值框架 <span class="badge badge-new">已實作</span></h2>
+  <p>Router：<code>routers/buffett.py</code>，DB Table：<code>buffett_reports</code>。所有估值使用統一預設參數，支援批次掃描。</p>
+
+  <h3>端點清單</h3>
   <table>
-    <thead><tr><th>Release ID</th><th>指標</th><th>Series ID</th><th>頻率</th></tr></thead>
+    <thead><tr><th>端點</th><th>說明</th><th>快取</th></tr></thead>
     <tbody>
-      <tr><td><code>10</code></td><td>消費者物價指數 (CPI)</td><td><code>CPIAUCSL</code></td><td>月</td></tr>
-      <tr><td><code>46</code></td><td>生產者物價指數 (PPI)</td><td><code>PPIACO</code></td><td>月</td></tr>
-      <tr><td><code>50</code></td><td>非農就業人數</td><td><code>PAYEMS</code></td><td>月（第1週五）</td></tr>
-      <tr><td><code>53</code></td><td>GDP 初估值</td><td><code>GDP</code></td><td>季</td></tr>
-      <tr><td><code>54</code></td><td>核心 PCE 物價</td><td><code>PCEPILFE</code></td><td>月</td></tr>
-      <tr><td><code>9</code></td><td>零售銷售</td><td><code>RSXFS</code></td><td>月</td></tr>
-      <tr><td><code>27</code></td><td>新屋開工</td><td><code>HOUST</code></td><td>月</td></tr>
-      <tr><td><code>95</code></td><td>耐久財訂單</td><td><code>DGORDER</code></td><td>月</td></tr>
+      <tr><td><code>GET /buffett/scan</code></td><td>掃描自選股清單</td><td>6h</td></tr>
+      <tr><td><code>GET /buffett/detail/{ticker}</code></td><td>單股完整估值</td><td>6h</td></tr>
+      <tr><td><code>GET /buffett/presets</code></td><td>列出預設清單（巴菲特/道瓊/科技等5組）</td><td>—</td></tr>
+      <tr><td><code>GET /buffett/preset/{name}</code></td><td>掃描預設清單</td><td>12h</td></tr>
+      <tr><td><code>GET /buffett/batch?symbols=</code></td><td>自訂多股批次掃描（上限 60）</td><td>6h</td></tr>
+      <tr><td><code>POST /buffett/report/{ticker}</code></td><td>生成並儲存 10 節 AI 研究報告</td><td>DB 永久</td></tr>
+      <tr><td><code>GET /buffett/reports</code></td><td>列出報告庫（按個股分組）</td><td>—</td></tr>
+      <tr><td><code>GET /buffett/report/{id}</code></td><td>取得單份報告</td><td>—</td></tr>
+      <tr><td><code>DELETE /buffett/report/{id}</code></td><td>刪除報告</td><td>—</td></tr>
+      <tr><td><code>POST /buffett/monitor/{ticker}</code></td><td>手動觸發投資論點監控</td><td>—</td></tr>
     </tbody>
   </table>
 
-  <div class="formula">FRED Release Dates 端點：
-GET /fred/release/dates
-  ?release_id={id}
-  &realtime_start={from}
-  &realtime_end={to}
-  &include_release_dates_with_no_data=true   ← 帶出未來排程日期
-  &api_key={key}
-  &file_type=json</div>
+  <h3>適用性篩選</h3>
+  <div class="formula">❌ 不適用板塊：Financial Services、Real Estate
+  （金融股以 P/B 估值，REIT 以 FFO 估值，DCF 不適用）
 
-  <h3>實際數值填入（_fetch_fred_obs）</h3>
-  <div class="formula">GET /fred/series/observations
-  ?series_id={sid}
-  &sort_order=desc
-  &limit=2
-  &api_key={key}
+⚠ 僅供參考：EPS ≤ 0（虧損股，DCF 無意義）</div>
 
-回傳：(latest_value, prev_value)
+  <h3>兩階段 DCF + 終值</h3>
+  <div class="formula">預設參數：WACC = 9.5%  g1（Y1-5）= 8%  g2（Y6-10）= 4%  g_t（終值）= 3%
+
+Stage 1（Y1–5）：  PV1 = Σ EPS × (1+g1)^t / (1+WACC)^t
+Stage 2（Y6–10）：PV2 = Σ EPS_y5 × (1+g2)^t / (1+WACC)^t
+Terminal Value：  TV = EPS_y10 × (1+g_t) / (WACC - g_t)  [g_t 上限 = WACC - 1%]
+                  PV_TV = TV / (1+WACC)^10
+
+內在價值 = PV1 + PV2 + PV_TV
+安全邊際 % = (內在價值 - 現價) / 內在價值 × 100</div>
+
+  <h3>5×5 DCF 敏感性矩陣</h3>
+  <p>WACC ±2%（5 檔）× g1 成長率 ±2%（5 檔），共 25 格，色階顯示安全邊際。</p>
+
+  <h3>Owner Earnings（巴菲特真實盈餘）</h3>
+  <div class="formula">Owner Earnings = 淨利 + 折舊攤銷 - 資本支出
+資料來源：yfinance cashflow（取最近一期）</div>
+
+  <h3>ROE 歷史穩定性</h3>
+  <div class="formula">取近 5–10 年 ROE（yfinance financials + balance_sheet）
+計算：avg_roe / years_above_15pct / total_years
+門檻：avg_roe ≥ 15% 且 years_above ≥ total × 0.6 → 評為「穩定」</div>
+
+  <h3>債務安全性</h3>
+  <div class="formula">淨負債 = 總負債 - 現金及約當現金
+淨負債/EBITDA：&lt;2x 安全 / 2–3x 注意 / &gt;3x 危險</div>
+
+  <h3>護城河評分（產業別維度）</h3>
+  <p>按 yfinance sector 自動選 5 個維度，AI（Groq）對每個維度評 1–10 分。</p>
+  <table>
+    <thead><tr><th>板塊</th><th>護城河維度</th></tr></thead>
+    <tbody>
+      <tr><td>Healthcare</td><td>專利護城河 / R&D規模 / 監管壁壘 / 產品管線 / 品牌信任</td></tr>
+      <tr><td>Technology</td><td>網路效應 / 轉換成本 / 數據護城河 / 平台鎖定 / 規模優勢</td></tr>
+      <tr><td>Consumer Def/Cyc</td><td>品牌強度 / 通路布局 / 定價權力 / 消費者忠誠 / 規模成本</td></tr>
+      <tr><td>Industrials</td><td>規模優勢 / 成本優勢 / 智慧財產 / 長期合約 / 轉換成本</td></tr>
+      <tr><td>Energy</td><td>資源品質 / 成本結構 / 基礎設施 / 監管特許 / 規模效益</td></tr>
+      <tr><td>其他</td><td>品牌 / 轉換成本 / 網路效應 / 成本優勢 / 規模優勢</td></tr>
+    </tbody>
+  </table>
+
+  <h3>投資訊號分類</h3>
+  <table>
+    <thead><tr><th>安全邊際</th><th>圖示</th><th>標籤</th></tr></thead>
+    <tbody>
+      <tr><td>≥ 25%</td><td class="pos">✓</td><td>買入區間</td></tr>
+      <tr><td>10–25%</td><td class="neu" style="color:#f59e0b;">△</td><td>留意追蹤</td></tr>
+      <tr><td>-10–10%</td><td class="neu">─</td><td>合理價位</td></tr>
+      <tr><td>&lt; -10%</td><td class="neg">✕</td><td>明顯高估</td></tr>
+    </tbody>
+  </table>
+
+  <h3>10 節 AI 研究報告結構</h3>
+  <p>生成流程：3 個平行 AI 呼叫（ThreadPoolExecutor max_workers=2）+ 1 個序列呼叫，全程繁體中文。</p>
+  <table>
+    <thead><tr><th>節</th><th>標題</th><th>AI 呼叫</th><th>對象</th></tr></thead>
+    <tbody>
+      <tr><td>①</td><td>投資論點</td><td>Prompt A</td><td>進階</td></tr>
+      <tr><td>②</td><td>公司概覽</td><td>Prompt A</td><td>一般</td></tr>
+      <tr><td>③</td><td>產業趨勢</td><td>Prompt B（含 PEST + 競爭格局）</td><td>一般</td></tr>
+      <tr><td>④</td><td>商業模式・收入結構</td><td>Prompt A</td><td>進階</td></tr>
+      <tr><td>⑤</td><td>成長驅動力</td><td>Prompt A</td><td>進階</td></tr>
+      <tr><td>⑥</td><td>財務品質（ROIC/FCF/ROE/毛利）</td><td>Prompt B</td><td>進階</td></tr>
+      <tr><td>⑦</td><td>護城河分析（產業別維度）</td><td>Prompt B</td><td>進階</td></tr>
+      <tr><td>⑧</td><td>估值分析（DCF + 分析師共識）</td><td>yfinance 計算</td><td>兩者</td></tr>
+      <tr><td>⑨</td><td>風險因子 + Kill Signal + 監控指標</td><td>Prompt C</td><td>兩者</td></tr>
+      <tr><td>⑩</td><td>行動策略（Entry/Add/Trim/Exit）</td><td>Prompt C</td><td>兩者</td></tr>
+    </tbody>
+  </table>
+  <div class="note">報告永久儲存於 DB，支援歷史版本比對。每次重新生成為新版本，可在報告庫切換查看。</div>
+
+  <h3>論點監控（手動觸發）</h3>
+  <div class="formula">POST /buffett/monitor/{ticker}
+取最新報告的 thesis_statement + kill_signals
+拉取現價與報告生成時股價比較
+AI 評估：thesis_status（完整/注意/受損）+ 建議行動（持有/加碼/減碼/重新評估）</div>
+
+  <!-- ─── 11. 產業 HF 框架 ───────────────────────── -->
+  <h2 id="sector-hf">11. 產業 HF 研究框架 <span class="badge badge-new">● 已實作</span></h2>
+  <p>定位：總體 HF（L3）→ <strong>產業 HF（本Tab）</strong> → 巴菲特個股。回答「哪個產業在當前環境最受益」。</p>
+  <p>獨立 Router：<code>routers/sector_hf.py</code>。採用 <strong>方案 B</strong>：12 個產業全部顯示，資料來源分兩軌。端點：<code>GET /sector/snapshot</code>（快照，6h），<code>GET /sector/trend/{id}</code>（5年趨勢），<code>POST /sector/ai/quick</code>（卡片 AI 解讀），<code>GET /sector/rotation</code>（輪動訊號，6h）。</p>
+
+  <h3>Tab 四區塊設計</h3>
+  <div class="cols">
+    <div class="card">
+      <h3>① 產業快速掃描（上方總覽）</h3>
+      <p>12 個產業卡片，每張顯示：需求分 / 供給分 / 供需缺口 / 狀態。<br>
+      色碼：🔥 供不應求（綠）/ ⚖️ 供需平衡（灰）/ 📉 供過於求（紅）</p>
+    </div>
+    <div class="card">
+      <h3>② 供需趨勢圖（點擊展開）</h3>
+      <p>點擊任意產業卡片，展開該產業近 5 年的需求分 / 供給分 / 缺口趨勢線，並附 AI 一段話解讀。</p>
+    </div>
+      <div class="card">
+        <h3>③ 市場訊號（輪動核心）</h3>
+        <p>AI 綜合 L3 行情模式 + 12 產業供需廣度，輸出<strong>單一市場訊號</strong>：<br>
+        <code>進攻</code> / <code>均衡</code> / <code>防禦</code> + 把握度 % + 一句話標題 + 說明 + 訊號轉向觸發因素<br>
+        （避免與達利三層/宏觀HF重複給分類建議，此處只給一個整體方向訊號）</p>
+      </div>
+      <div class="card">
+        <h3>④ 可投資標的整合</h3>
+        <p>產業HF 下方整合「可投資標的」Panel，點擊產業卡片自動帶入對應主題（如點半導體卡片 → 顯示 SOXX/SMH/NVDA/AVGO 等報價），亦可手動切換 10 個主題按鈕。</p>
+      </div>
+  </div>
+
+  <h3>雙軌資料來源（方案 B）</h3>
+  <table>
+    <thead><tr><th>軌道</th><th>涵蓋產業</th><th>資料</th><th>分析深度</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip chip-b">FRED 軌</span></td><td>製造業、能源、消費、金融</td><td>FRED API（fredapi）</td><td>需求分 + 供給分 + 缺口（完整三分）</td></tr>
+      <tr><td><span class="chip chip-g">ETF 動能軌</span></td><td>科技、半導體、醫療、工業、材料、公用事業、通訊、房地產</td><td>yfinance ETF 價格</td><td>YoY 動能分（簡化版）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>FRED 軌：供需計算方法論</h3>
+  <div class="formula">Step 1：抓取 FRED Series → 統一轉月頻（resample MS）
+Step 2：計算 YoY 變化
+  一般指標（流量/價格）：YoY % = pct_change(12) × 100
+  利差/殖利率（已是差值）：YoY diff = diff(12)
+Step 3：5年滾動 Z-score（視窗 60 個月，min_periods=24）
+  z = (YoY - rolling_mean) / rolling_std
+  ※ 改用 5 年滾動（非全史）→ 貼近當前波動範圍 → 幅度正常
+Step 4：乘以方向係數（+1 上升利多 / -1 上升利空），clip(-5, +5)
+
+需求分 = 需求指標的平均 z-score
+供給分 = 供給指標的平均 z-score
+供需缺口 = 需求分 - 供給分（正值 = 供不應求，負值 = 供過於求）</div>
+
+  <h3>FRED 四產業指標配置</h3>
+  <table>
+    <thead><tr><th>產業</th><th>需求指標</th><th>供給指標</th></tr></thead>
+    <tbody>
+      <tr><td>製造業</td><td>新訂單 AMTMNO(+) / 就業人數 MANEMP(+)</td><td>工業生產 IPMAN(+) / 製造業PPI PCUOMFGOMFG(+)</td></tr>
+      <tr><td>能源</td><td>WTI原油 DCOILWTICO(+) / 工業用電 IPG2211A2N(+)</td><td>天然氣價 MHHNGSP(+) / 礦業生產 IPMINE(+)</td></tr>
+      <tr><td>消費</td><td>零售銷售 RSXFS(+) / 消費者信心 UMCSENT(+)</td><td>CPI通膨 CPIAUCSL(-) / 平均時薪 CES0500000003(+)</td></tr>
+      <tr><td>金融</td><td>銀行貸款 TOTLL(+) / 消費信貸 CCLACBW027SBOG(+)</td><td>殖利率曲線 T10Y2Y(diff,+) / 高收益利差 BAMLH0A0HYM2(diff,-)</td></tr>
+    </tbody>
+  </table>
+
+  <h3>ETF 動能軌：8 產業配置</h3>
+  <table>
+    <thead><tr><th>產業</th><th>ETF</th><th>動能計算</th></tr></thead>
+    <tbody>
+      <tr><td>科技</td><td>XLK</td><td rowspan="8">YoY % = (現價 / 一年前價格 - 1) × 100<br>套用相同 5 年滾動 Z-score → clip(-5,+5)</td></tr>
+      <tr><td>半導體</td><td>SOXX</td></tr>
+      <tr><td>醫療</td><td>XLV</td></tr>
+      <tr><td>工業</td><td>XLI</td></tr>
+      <tr><td>材料</td><td>XLB</td></tr>
+      <tr><td>公用事業</td><td>XLU</td></tr>
+      <tr><td>通訊</td><td>XLC</td></tr>
+      <tr><td>房地產</td><td>XLRE</td></tr>
+    </tbody>
+  </table>
+
+  <h3>缺口門檻與狀態分類</h3>
+  <div class="formula">缺口 > +1.5  →  🔥 供不應求（Overweight 候選）
+缺口 -1.5 ~ +1.5  →  ⚖️ 供需平衡（Neutral）
+缺口 < -1.5  →  📉 供過於求（Underweight 候選）</div>
+
+  <div class="note">產業供需分析作為輔助驗證，AI 輪動訊號綜合「供需廣度 + L3 行情模式」生成單一進攻/均衡/防禦訊號。</div>
+
+  <!-- ─── 12. 財經快訊系統 ─────────────────────────── -->
+  <h2 id="news">12. 財經快訊系統 <span class="badge badge-new">已實作</span></h2>
+
+  <div class="cols">
+    <div class="card">
+      <h3>📰 財經快訊（報紙版）</h3>
+      <p>端點：<code>GET /market/news-enhanced</code>。<br>
+      來源：yfinance 多 ETF 新聞 + cnyes RSS。AI 自動翻譯標題（繁體中文）、分類（7 類）。TTL：2 小時。</p>
+    </div>
+    <div class="card">
+      <h3>🤖 AI Industry News</h3>
+      <p>端點：<code>GET /market/ai-industry-news</code>。<br>
+      抓取 NVDA/MSFT/GOOGL/META/ORCL/AMD 最新新聞，以 AI 關鍵詞過濾，AI 批次翻譯成繁體中文。TTL：30 分鐘。</p>
+    </div>
+  </div>
+
+  <div class="cols">
+    <div class="card">
+      <h3>📈 個股最新頭條</h3>
+      <p>端點：<code>GET /stock/{ticker}/news</code>，來源 Finnhub。<br>
+      AI 一次呼叫完成：①翻譯所有標題→繁體中文 ②生成市場觀點結論。回傳 <code>headline_zh</code> + <code>headline_en</code>（原文小字對照）。TTL：N/A（不快取）。</p>
+    </div>
+    <div class="card">
+      <h3>📊 每日市場總結</h3>
+      <p>端點：<code>GET /market/daily-analysis</code>。<br>
+      AI 分析當日 S&P 500 走勢，生成 Banner 顯示在個股研報頂部。TTL：6 小時。</p>
+    </div>
+  </div>
+
+  <!-- ─── 13. 財經行事曆 ─────────────────────────── -->
+  <h2 id="calendar">13. 財經行事曆 <span class="badge badge-new">已實作</span></h2>
+  <p>端點：<code>GET /calendar/events?year=&month=</code>。合併 FRED 總經數據發布日 + FOMC 日期 + 自選股財報日。</p>
+
+  <h3>FRED Release ID 對照</h3>
+  <table>
+    <thead><tr><th>Release ID</th><th>指標</th><th>頻率</th></tr></thead>
+    <tbody>
+      <tr><td><code>10</code></td><td>CPI</td><td>月</td></tr>
+      <tr><td><code>46</code></td><td>PPI</td><td>月</td></tr>
+      <tr><td><code>50</code></td><td>非農就業</td><td>月（第1個週五）</td></tr>
+      <tr><td><code>53</code></td><td>GDP 初估</td><td>季</td></tr>
+      <tr><td><code>54</code></td><td>Core PCE</td><td>月</td></tr>
+      <tr><td><code>9</code></td><td>零售銷售</td><td>月</td></tr>
+      <tr><td><code>27</code></td><td>新屋開工</td><td>月</td></tr>
+      <tr><td><code>95</code></td><td>耐久財訂單</td><td>月</td></tr>
+    </tbody>
+  </table>
+
+  <div class="formula">平行抓取架構（ThreadPoolExecutor, max_workers=8）
+Sentinel 機制：每月只 fetch 一次，24 小時有效
 
 填入規則：
-  event_date &lt; today → actual = latest_value, previous = prev_value
-  event_date ≥ today → actual = ''（未來事件不顯示實際值）</div>
+  event_date < today  → actual = latest_value（顯示實際值）
+  event_date ≥ today  → actual = ''（未來事件不顯示）
 
-  <h3>FOMC 日期</h3>
-  <p>硬編碼（Fed 每年 1 月公布全年 8 次日期）：<code>_FOMC_DATES</code> 字典，2024–2027 年。</p>
+FOMC 日期：硬編碼 _FOMC_DATES 字典，2024–2027 年</div>
 
-  <h3>財報來源：Finnhub</h3>
-  <div class="formula">GET /calendar/earnings
-  ?from={from}&to={to}
-  &symbol={symbol}
-  &token={FINNHUB_KEY}
-
-自選股清單中每支股票各抓一次，依月份快取。</div>
-
-  <!-- ─── 9. 快取架構 ─────────────────────────────── -->
-  <h2 id="cache">9. 快取架構</h2>
+  <!-- ─── 14. 快取架構 ─────────────────────────────── -->
+  <h2 id="cache">14. 快取架構 <span class="badge badge-new">已實作</span></h2>
   <table>
     <thead><tr><th>快取層</th><th>實作</th><th>TTL</th><th>用途</th></tr></thead>
     <tbody>
-      <tr><td>記憶體 SimpleCache</td><td><code>market_cache</code></td><td>300s</td><td>市場概覽、S&P500 路徑</td></tr>
-      <tr><td>記憶體 SimpleCache</td><td><code>stock_cache</code></td><td>120s</td><td>個股資料、因子雷達</td></tr>
-      <tr><td>DB MacroCache</td><td>SQLite</td><td>6 小時</td><td>FRED 總體指標</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>market_cache</code></td><td>300–1800s</td><td>市場概覽、板塊、S&P500路徑、AI新聞、HF分析</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>dalio_layer2</code></td><td>21600s（6h）</td><td>L2 FRED 即時資料（Debt/GDP、Real Rate、HY Spread 等）</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>dalio_layer3</code></td><td>14400s（4h）</td><td>L3 FRED 即時資料（INDPRO、CPI、PCE、AHE、NFCI）</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>dalio_status_full</code></td><td>14400s（4h）</td><td>完整系統狀態 + Groq 說明文字（?refresh=true 可強制更新）</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>dalio_history</code></td><td>43200s（12h）</td><td>25 個月歷史月度序列，供 sparkline 圖表使用</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>stock_cache</code></td><td>120–21600s</td><td>個股資料、因子雷達、技術指標、河流圖、獲利驚喜</td></tr>
+      <tr><td>DB MacroCache</td><td>SQLite</td><td>6 小時</td><td>FRED 總體指標（10 筆以上視為有效）</td></tr>
       <tr><td>DB MacroScenarioCache</td><td>SQLite</td><td>每日</td><td>AI 情境 + 四象限定位</td></tr>
-      <tr><td>DB EconomicEvent</td><td>SQLite（sentinel）</td><td>每月</td><td>行事曆總經事件</td></tr>
-      <tr><td>Client-side JS</td><td>localStorage / 物件快取</td><td>300s</td><td>大宗商品價格</td></tr>
+      <tr><td>DB EconomicEvent</td><td>SQLite（sentinel）</td><td>每月/24h</td><td>行事曆總經事件</td></tr>
+      <tr><td>DB EarningsEvent</td><td>SQLite</td><td>每月</td><td>自選股財報日</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>sector_snapshot</code></td><td>21600s（6h）</td><td>12 產業供需/動能快照</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>sector_rotation</code></td><td>21600s（6h）</td><td>AI 單一輪動訊號（進攻/均衡/防禦）</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>invest_ideas_{theme}</code></td><td>900s（15min）</td><td>12 主題可投資標的 + 即時報價</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>daily_report</code></td><td>3600s（1h）</td><td>當日快報 JSON（備份於磁碟 reports/daily/）</td></tr>
+      <tr><td>磁碟 JSON</td><td><code>macro_os/layer1/cache/gdelt_7day.json</code></td><td>24h</td><td>GDELT 7天事件趨勢，重啟後仍可讀取</td></tr>
+      <tr><td>磁碟 JSON</td><td><code>reports/daily/YYYY-MM-DD.json</code></td><td>永久</td><td>當日快報歷史存檔，供歷史查詢</td></tr>
     </tbody>
   </table>
 
-  <h3>Sentinel 機制（行事曆）</h3>
-  <div class="formula">每月只 fetch 一次，防止無限重抓：
+  <h3>SimpleCache 實作</h3>
+  <div class="formula">class SimpleCache:
+    def get(key)         → 檢查 expiry，過期返回 None
+    def set(key, val, ttl) → 存入 {value, expiry: now+ttl}
 
-1. 查 economic_events WHERE event_name_zh = 'YYYY-MM'（sentinel）
-2. sentinel 存在且 fetched_at > now-24h → cache_fresh = True → 直接用 DB 資料
-3. cache_fresh = False → 清除本月資料 → 寫入 sentinel → 重新 fetch → 寫入資料
-4. 即使 fetch 後 0 筆事件，sentinel 仍存在 → 下次不會重抓</div>
+market_cache:
+  hf_analysis_v2 → TTL 21600s（6h，含 L1-L4）
+  ai_industry_news → TTL 1800s（30min，含翻譯）
 
-  <!-- ─── 10. 資料來源 ─────────────────────────────── -->
-  <h2 id="datasource">10. 資料來源彙整</h2>
+stock_cache:
+  river_{symbol}     → TTL 3600s
+  radar_{symbol}     → TTL 120s
+  technicals_{symbol}→ TTL 300s
+  earnings_{ticker}  → TTL 21600s
+
+crisis_cache:
+  crisis_status      → TTL 7200s（2h，FRED 四層指標 + 歷史相似度 + 時間軸機率 + Groq 評估）
+
+news_cache:
+  news_intel         → TTL 900s（15min，Yahoo RSS + Groq 結構化分析 + 情緒分類）</div>
+
+  <!-- ─── 15. 資料來源 ─────────────────────────────── -->
+  <h2 id="datasource">15. 資料來源彙整</h2>
   <table>
     <thead><tr><th>來源</th><th>用途</th><th>環境變數</th><th>免費限制</th></tr></thead>
     <tbody>
-      <tr><td><span class="chip chip-b">FRED API</span></td><td>總體經濟指標、Release Dates</td><td><code>FRED_API_KEY</code></td><td>每日 120 次</td></tr>
-      <tr><td><span class="chip chip-g">yfinance</span></td><td>個股價格、財務報表、PE、Beta</td><td>無需</td><td>Rate limit 非正式</td></tr>
-      <tr><td><span class="chip chip-y">Finnhub</span></td><td>財報日期、公司基本資料</td><td><code>FINNHUB_API_KEY</code></td><td>60 次/分鐘</td></tr>
-      <tr><td><span class="chip chip-p">Groq API</span></td><td>AI 情境分析、宏觀總結</td><td><code>GROQ_API_KEY</code></td><td>每分鐘 token 上限</td></tr>
-      <tr><td><span class="chip chip-r">FMP API</span></td><td>備用行事曆（Fallback）</td><td><code>FMP_API_KEY</code></td><td>免費版部分端點受限</td></tr>
+      <tr><td><span class="chip chip-b">FRED API</span></td><td>總體指標、Release Dates、行事曆</td><td><code>FRED_API_KEY</code></td><td>每日 120 次</td></tr>
+      <tr><td><span class="chip chip-g">yfinance</span></td><td>個股價格/財報、ETF、技術指標、河流圖、因子雷達</td><td>無需</td><td>Rate limit 非正式，可能不穩定</td></tr>
+      <tr><td><span class="chip chip-y">Finnhub</span></td><td>財報日期、個股新聞、獲利驚喜</td><td><code>FINNHUB_API_KEY</code></td><td>60 次/分鐘</td></tr>
+      <tr><td><span class="chip chip-p">Groq API</span></td><td>全部 AI 功能（情境/HF行情/傳導/新聞翻譯）</td><td><code>GROQ_API_KEY</code></td><td>每分鐘 token 上限（llama-3.3-70b）</td></tr>
+      <tr><td><span class="chip chip-o">requests</span></td><td>同步 HTTP 請求（Finnhub 等 REST API）</td><td>—</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <!-- ─── 16. 達利宏觀作業系統 ───────────────────────── -->
+  <h2 id="dalio">16. 達利宏觀作業系統 <span class="badge badge-new">● 已實作</span></h2>
+  <p>基於 Ray Dalio《大債危機》與《原則》框架所建構的三層宏觀分析系統，即時從 FRED 取得總體數據，自動分類市場體制，並透過 Groq LLM 生成配置說明與傳導分析。</p>
+
+  <div class="cols3">
+    <div class="card">
+      <h3>L1 世界秩序 <span class="badge badge-new">● 已實作</span></h3>
+      <p style="font-size:0.85rem;">地緣衝突強度 × 大國 GDP 比例 → 全球秩序階段（穩定 / 過渡 / 衝突）</p>
+    </div>
+    <div class="card">
+      <h3>L2 債務週期 <span class="badge badge-new">● 已實作</span></h3>
+      <p style="font-size:0.85rem;">FRED 長週期指標 → 4 態：Expansion / Bubble / Deleveraging / Reset</p>
+    </div>
+    <div class="card">
+      <h3>L3 宏觀引擎 <span class="badge badge-new">● 已實作</span></h3>
+      <p style="font-size:0.85rem;">FRED 短週期指標 → 4 態：Goldilocks / Overheat / Stagflation / Recession</p>
+    </div>
+  </div>
+
+  <p>API 端點：</p>
+  <table>
+    <thead><tr><th>端點</th><th>快取</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /dalio/layer2</code></td><td>6h</td><td>L2 FRED 即時數據 + 特徵 + 狀態分類</td></tr>
+      <tr><td><code>GET /dalio/layer3</code></td><td>4h</td><td>L3 FRED 即時數據 + 特徵 + 狀態分類</td></tr>
+      <tr><td><code>GET /dalio/status</code></td><td>4h</td><td>完整系統狀態：L1 mock + L2/L3 即時 + 動態配置 + Groq 說明（<code>?refresh=true</code> 強制更新）</td></tr>
+      <tr><td><code>GET /dalio/history</code></td><td>12h</td><td>25 個月月度序列，供 sparkline 圖表（<code>?refresh=true</code> 可清除）</td></tr>
+    </tbody>
+  </table>
+
+  <!-- L2 -->
+  <h3 id="dalio-l2">L2 債務週期 — 指標與分類邏輯</h3>
+  <p>使用 5 個 FRED 長週期指標，以加權計分法分類當前債務週期階段。</p>
+  <table>
+    <thead><tr><th>鍵名</th><th>FRED 序列</th><th>單位</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>debt_gdp</code></td><td><code>GFDEGDQ188S</code></td><td>% GDP</td><td>聯邦債務佔 GDP 比例（季度，延遲約 3 個月）</td></tr>
+      <tr><td><code>real_rate</code></td><td><code>DFII10</code></td><td>%</td><td>10 年 TIPS 實質利率（日頻，取最新值）</td></tr>
+      <tr><td><code>yield_curve</code></td><td><code>T10Y2Y</code></td><td>%</td><td>10Y–2Y 公債利差（倒掛 = 收縮訊號）</td></tr>
+      <tr><td><code>tdsp</code></td><td><code>TDSP</code></td><td>% DPI</td><td>家庭總債務償付佔可支配所得比例</td></tr>
+      <tr><td><code>hy_spread</code></td><td><code>BAMLH0A0HYM2</code></td><td>bp</td><td>ICE BofA 高收益債券利差（顯示放大 ×100）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>L2 分類規則</h3>
+  <p>各指標依閾值給予 +2 / +1 / 0 / −1 / −2 的正規化分，累加為最終 score：</p>
+  <div class="formula">debt_gdp   > 130%  → +2 泡沫；> 100% → +1；< 60%  → −1 擴張
+real_rate  > +1%   → −2（緊縮抑制成長）；< −0.5% → +2（寬鬆支持泡沫）
+yield_curve< −0.5% → +2（倒掛→去槓桿）；> +1%  → −1
+tdsp       > 15%   → +2；> 12% → +1
+hy_spread  > 600bp → +2；> 400bp → +1；< 200bp → −1
+
+score ≥ 4  → Bubble
+score ≥ 0  → Expansion
+score ≥ −3 → Deleveraging
+score < −3 → Reset</div>
+  <p class="note">信心度 = min(92, 60 + |score_norm| × 40)；score 越極端，信心越高。</p>
+
+  <!-- L3 -->
+  <h3 id="dalio-l3">L3 宏觀引擎 — 指標與分類邏輯</h3>
+  <p>成長軸 × 通膨軸交叉分類為 2×2 四象限體制。</p>
+  <table>
+    <thead><tr><th>鍵名</th><th>FRED 序列</th><th>單位/請求參數</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>indpro</code></td><td><code>INDPRO</code></td><td>YoY%（<code>units=pc1</code>）</td><td>工業生產指數年增率（成長代理）</td></tr>
+      <tr><td><code>cpi</code></td><td><code>CPIAUCSL</code></td><td>YoY%（<code>units=pc1</code>）</td><td>消費者物價指數年增率</td></tr>
+      <tr><td><code>core_pce</code></td><td><code>PCEPILFE</code></td><td>YoY%（<code>units=pc1</code>）</td><td>核心 PCE 年增率（Fed 最關注指標）</td></tr>
+      <tr><td><code>ahe</code></td><td><code>CES0500000003</code></td><td>YoY%（<code>units=pc1</code>）</td><td>私人非農平均時薪年增率（薪資通膨）</td></tr>
+      <tr><td><code>nfci</code></td><td><code>NFCI</code></td><td>標準化指數（<code>units=lin</code>）</td><td>芝加哥 Fed 全國金融條件指數（> 0 = 偏緊）</td></tr>
+    </tbody>
+  </table>
+
+  <div class="formula">成長評分：
+  INDPRO > +3%  → +2；> 0% → +1；< 0% → −1；< −3% → −2
+  NFCI   > +0.3 → −2（緊縮壓抑）；> 0 → −1；< −0.3 → +1（寬鬆支持）
+  growth_norm = clamp(growth_score / 3, −1, +1)
+
+通膨評分：
+  CPI      > 4.0% → +3；> 3.0% → +2；> 2.0% → +1
+  Core PCE > 3.5% → +3；> 2.5% → +2；> 2.0% → +1
+  AHE      > 5.0% → +2；> 4.0% → +1
+  inflation_norm = clamp(inflation_score / 8, 0, +1)
+
+體制分類（2×2）：
+  high_growth    = growth_norm ≥ 0
+  high_inflation = inflation_norm > 0.35
+
+  Goldilocks  = high_growth  AND NOT high_inflation
+  Overheat    = high_growth  AND high_inflation
+  Stagflation = NOT high_growth AND high_inflation
+  Recession   = NOT high_growth AND NOT high_inflation</div>
+
+  <!-- Allocation -->
+  <h3 id="dalio-alloc">動態配置矩陣 — 16 體制組合</h3>
+  <p>以 L2 × L3 體制狀態從 16 格查表取得各資產類別建議配置百分比，並對比 All-Weather 中性基準給出中文標籤。</p>
+
+  <p><strong>All-Weather 中性基準：</strong>股票 50% · 債券 35% · 商品 25% · 現金 10% · 黃金 15%</p>
+  <p><strong>標籤對應：</strong>差值 ≥+20% → 大幅高配 ｜ ≥+8% → 高配 ｜ −7~+7% → 中性 ｜ ≥−18% → 低配 ｜ &lt;−18% → 大幅低配</p>
+
+  <table>
+    <thead><tr><th>L2 ＼ L3</th><th>Goldilocks</th><th>Overheat</th><th>Stagflation</th><th>Recession</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Expansion</strong></td><td>黃金擴張<br><span class="val">EQ55 BD40 CM20 CA10 GD15</span></td><td>擴張過熱<br><span class="val">EQ45 BD25 CM45 CA15 GD25</span></td><td>成長停滯<br><span class="val">EQ35 BD20 CM55 CA25 GD40</span></td><td>擴張轉衰<br><span class="val">EQ40 BD50 CM15 CA20 GD20</span></td></tr>
+      <tr><td><strong>Bubble</strong></td><td>泡沫成長<br><span class="val">EQ40 BD30 CM35 CA20 GD30</span></td><td>泡沫過熱<br><span class="val">EQ30 BD20 CM55 CA30 GD40</span></td><td>高壓滯脹<br><span class="val">EQ25 BD15 CM70 CA45 GD80</span></td><td>泡沫衰退<br><span class="val">EQ20 BD35 CM25 CA50 GD50</span></td></tr>
+      <tr><td><strong>Deleveraging</strong></td><td>去槓桿復甦<br><span class="val">EQ35 BD45 CM20 CA25 GD35</span></td><td>去槓桿過熱<br><span class="val">EQ25 BD25 CM50 CA35 GD45</span></td><td>去槓桿滯脹<br><span class="val">EQ20 BD20 CM60 CA50 GD60</span></td><td>去槓桿衰退<br><span class="val">EQ15 BD50 CM15 CA55 GD40</span></td></tr>
+      <tr><td><strong>Reset</strong></td><td>重組復甦<br><span class="val">EQ25 BD45 CM15 CA35 GD40</span></td><td>重組過熱<br><span class="val">EQ20 BD25 CM40 CA45 GD50</span></td><td>重組滯脹<br><span class="val">EQ15 BD15 CM50 CA60 GD65</span></td><td>重組衰退<br><span class="val">EQ10 BD55 CM10 CA65 GD45</span></td></tr>
+    </tbody>
+  </table>
+  <p class="note">EQ=股票 · BD=債券 · CM=商品 · CA=現金 · GD=黃金。未匹配組合 fallback 為高壓滯脹。</p>
+
+  <!-- LLM -->
+  <h3>Groq LLM 說明設計</h3>
+  <p>呼叫 <code>/dalio/status</code> 時，後端以 <code>generate_allocation_summary()</code> 和 <code>generate_feedback_forward()</code> 呼叫 Groq（<code>llama-3.3-70b-versatile</code>）生成兩段中文說明：</p>
+  <table>
+    <thead><tr><th>函式</th><th>說明</th><th>回應鍵</th></tr></thead>
+    <tbody>
+      <tr><td><code>generate_allocation_summary</code></td><td>給定 L1/L2/L3 體制 + 配置比例，生成 2–3 句中文解讀，說明當前體制含義及配置邏輯</td><td><code>groq.allocation_summary</code></td></tr>
+      <tr><td><code>generate_feedback_forward</code></td><td>基於 L3 即時指標，推導對 L2 債務週期與 L1 世界秩序的傳導訊號，各 1–2 句</td><td><code>groq.feedback_l3_to_l2</code><br><code>groq.feedback_l3_to_l1</code></td></tr>
+    </tbody>
+  </table>
+  <p>Prompt 注入的 context：L1/L2/L3 state + 體制中文名 + 配置比例 + L2/L3 格式化指標數值（如 <code>real_rate_fmt</code>、<code>cpi_fmt</code>）。</p>
+
+  <!-- History -->
+  <h3>歷史 Sparkline 設計</h3>
+  <p>前端 <code>loadDalioSparklines()</code> 呼叫 <code>/dalio/history</code>，後端 <code>fetch_history()</code> 批次拉取 9 個序列、25 個月月度資料（FRED <code>frequency=m&amp;aggregation_method=eop</code>）：</p>
+  <table>
+    <thead><tr><th>序列</th><th>L2/L3</th><th>FRED ID</th><th>圖示方向</th></tr></thead>
+    <tbody>
+      <tr><td>real_rate</td><td>L2</td><td>DFII10</td><td>上升=壞（紅）</td></tr>
+      <tr><td>yield_curve</td><td>L2</td><td>T10Y2Y</td><td>上升=好（綠）</td></tr>
+      <tr><td>hy_spread</td><td>L2</td><td>BAMLH0A0HYM2</td><td>上升=壞（紅），原始值 ×100 轉 bp</td></tr>
+      <tr><td>debt_gdp</td><td>L2</td><td>GFDEGDQ188S</td><td>上升=壞（紅），季度序列月度化後點數較少</td></tr>
+      <tr><td>cpi</td><td>L3</td><td>CPIAUCSL（pc1）</td><td>上升=壞（紅）</td></tr>
+      <tr><td>core_pce</td><td>L3</td><td>PCEPILFE（pc1）</td><td>上升=壞（紅）</td></tr>
+      <tr><td>ahe</td><td>L3</td><td>CES0500000003（pc1）</td><td>上升=壞（紅）</td></tr>
+      <tr><td>indpro</td><td>L3</td><td>INDPRO（pc1）</td><td>上升=好（綠）</td></tr>
+      <tr><td>nfci</td><td>L3</td><td>NFCI</td><td>上升=壞（紅）</td></tr>
+    </tbody>
+  </table>
+  <p>前端以 72×22px SVG 繪製折線圖（含半透明填充與末端圓點），顏色依最後一個值相對前段趨勢決定綠/紅。</p>
+
+  <!-- L1 planned -->
+  <h3 id="dalio-l1">L1 世界秩序 <span class="badge badge-new">● 已實作</span></h3>
+  <p>原設計使用 ACLED / SIPRI / World Bank（均需付費或延遲嚴重），改以免費代理指標實現：</p>
+  <table>
+    <thead><tr><th>原 mock 指標</th><th>替換為</th><th>來源</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>ACLED 衝突事件率</td><td><strong>GPR 地緣政治風險指數</strong></td><td>FRED <code>GPRD</code>（每日）</td><td>Caldara &amp; Iacoviello 模型，正常值 ~100，衝突期 >160</td></tr>
+      <tr><td>美中 GDP 比值</td><td><strong>USD/CNH 匯率 30天趨勢</strong></td><td>yfinance <code>USDCNH=X</code></td><td>升值代表美中金融緊張，代理大國博弈動態</td></tr>
+      <tr><td>軍費差距 (SIPRI)</td><td><strong>VIX 恐慌指數</strong></td><td>yfinance <code>^VIX</code></td><td>市場對不確定性/衝突風險定價，&lt;15 穩定，>30 危機</td></tr>
+    </tbody>
+  </table>
+  <div class="formula">狀態分類：
+  composite_score = 0.5 × score_gpr + 0.3 × score_vix + 0.2 × score_usdcnh_trend
+
+  composite &lt; 35 → 穩定秩序（Stable）
+  composite 35–65 → 過渡期（Transition）
+  composite &gt; 65 → 衝突期（Conflict）
+
+拆解執行計畫：
+  L1-P1：建立 macro_os/layer1/ 模組框架，確認 FRED GPRD + yfinance 可取數
+  L1-P2：fetch.py — 抓取 GPR / VIX / USD/CNH（仿 layer2/fetch.py 結構）
+  L1-P3：model.py — 評分函數 + classify_state()
+  L1-P4：dalio.py — 替換 _L1_MOCK，加入 6h 快取
+  L1-P5：index.html — 前端 L1 卡片動態化（state / confidence / 3 指標行）</div>
+  <p class="note">輔助指標（提升信心度）：黃金 30 天漲幅 <code>GC=F</code>（避險需求）、SPY/FXI 相對表現（美中股市分歧）。</p>
+
+  <hr>
+
+  <!-- ─── 17. 危機雷達 ─────────────────────────────── -->
+  <h2 id="crisis">17. 危機雷達系統 <span class="badge badge-new">● 已實作</span></h2>
+  <p>端點：<code>GET /crisis/status</code>（<code>?refresh=true</code> 強制更新），快取 TTL 7200s（2h）。基於 Hyman Minsky 信用週期框架與 FRED 即時資料，計算四層加權危機評分。</p>
+
+  <h3>四層壓力體系</h3>
+  <table>
+    <thead><tr><th>層次</th><th>權重</th><th>指標</th><th>FRED 序列</th></tr></thead>
+    <tbody>
+      <tr><td><strong>① 脆弱性層</strong></td><td>35%</td><td>政府負債/GDP、家庭債務還款佔比、Case-Shiller HPI YoY、S&amp;P 500 TTM P/E、家庭債務/GDP 缺口</td><td><code>GFDEGDQ188S · TDSP · CSUSHPINSA · HDTGPDUSQ163N</code> + yfinance SPY</td></tr>
+      <tr><td><strong>② 觸發層</strong></td><td>25%</td><td>殖利率曲線 10Y–3M、殖利率曲線 10Y–2Y</td><td><code>T10Y3M · T10Y2Y</code></td></tr>
+      <tr><td><strong>③ 擴散層</strong></td><td>25%</td><td>金融壓力指數、HY 信用利差、IG 信用利差</td><td><code>STLFSI4 · BAMLH0A0HYM2 · BAMLC0A0CM</code></td></tr>
+      <tr><td><strong>④ 確認層</strong></td><td>15%</td><td>NY Fed 衰退機率、失業率、初領失業金人數</td><td><code>RECPROUSM156N · UNRATE · ICSA</code></td></tr>
+    </tbody>
+  </table>
+  <div class="formula">composite = 0.35 × vuln + 0.25 × trigger + 0.25 × ampl + 0.15 × conf
+
+各指標以 score_X() 函數轉換為 0–100 分（0=完全健康，100=全面危機）
+每層分數為該層指標的簡單平均</div>
+
+  <h3>歷史相似度演算法（B2）</h3>
+  <p>將當前 10 個指標的 crisis score 向量與 8 個歷史危機時期的參考向量做歐式距離比對：</p>
+  <div class="formula">current_vec = [t10y3m_s, t10y2y_s, hy_s, ig_s, stlfsi_s, rec_s, ur_s, icsa_s, dg_s, tdsp_s]
+
+rms_distance = sqrt( mean( (current_vec[i] - reference[i])^2 ) )
+similarity   = max(0, 1 - rms_distance / 100) × 100%
+
+參考時期：1998 Q4 (LTCM)、2000 Q1 (科技泡沫頂點)、2007 Q3 (GFC前夕)、
+          2008 Q4 (GFC全面爆發)、2011 Q3 (歐債危機)、2018 Q4 (Fed緊縮尾段)、
+          2020 Q1 (COVID金融恐慌)、2022 Q4 (通膨升息衝擊)</div>
+
+  <h3>時間軸機率模型（B3）</h3>
+  <p>基於 composite score、倒掛月數、衰退機率、擴散分數動態計算各時間視窗的危機機率：</p>
+  <div class="formula">scale       = clamp((composite − 20) / 60, 0, 1)
+inv_bonus   = min(10, inversion_months × 0.8)
+ampl_bonus  = max(0, (ampl_score − 40) × 0.25)
+rec_contrib = rec_prob × 0.25
+
+p(+3–6M)   = min(65, 10 + scale×50 + inv_bonus + ampl_bonus)
+p(+6–12M)  = min(55,  8 + scale×42 + inv_bonus×0.6)
+p(+12–18M) = min(45,  5 + scale×32 + rec_contrib)
+p(+18–30M) = min(35,  3 + scale×25)</div>
+
+  <h3>其他分類函式</h3>
+  <table>
+    <thead><tr><th>函式</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>classify_stage()</code></td><td>平靜期 / 脆弱性累積 / 觸發點 / 擴散期 / 全面危機（依 composite + 各層分數）</td></tr>
+      <tr><td><code>classify_minsky()</code></td><td>對沖融資 / 投機融資 / 龐氏融資 / 明斯基時刻（依 vuln + trigger + composite）</td></tr>
+      <tr><td><code>classify_transmission()</code></td><td>六個市場傳遞節點的壓力狀態（safe/warn/danger/dim）</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <!-- ─── 18. 開盤情報 ─────────────────────────────── -->
+  <h2 id="newsintel">18. 開盤情報系統 <span class="badge badge-new">● 已實作</span></h2>
+  <p>端點：<code>GET /news/intel</code>（<code>?refresh=true</code>），快取 TTL 900s（15min）。整合即時 RSS 新聞 + Groq 結構化分析。</p>
+
+  <h3>資料來源</h3>
+  <table>
+    <thead><tr><th>RSS 來源</th><th>標籤</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td><code>finance.yahoo.com/rss/headline?s=TSLA,SPY,QQQ</code></td><td>股市頭條</td><td>主要股票市場動態</td></tr>
+      <tr><td><code>finance.yahoo.com/rss/economy</code></td><td>總體經濟</td><td>總體數據與政策消息</td></tr>
+      <tr><td><code>finance.yahoo.com/rss/fed</code></td><td>聯準會動態</td><td>Fed 官員言論與決策</td></tr>
+    </tbody>
+  </table>
+  <p>每源最多取 8 則，去重後合併，最多 24 則送入 Groq。</p>
+
+  <h3>Groq 結構化輸出（C2）</h3>
+  <p>Prompt 要求 Groq 輸出有效 JSON（非純文字），後端 <code>json.loads()</code> 解析，失敗時 fallback 為純文字：</p>
+  <div class="formula">{
+  "text":       "四段式開盤情報分析（宏觀因素/微觀焦點/市場情緒/極短期觀察）",
+  "sentiment":  "risk-on" | "risk-off" | "neutral",
+  "confidence": "高" | "中" | "低",
+  "signal":     "情緒判斷核心依據（15字以內）"
+}</div>
+  <p>API response 新增 <code>sentiment</code>、<code>confidence</code>、<code>signal</code> 三個獨立欄位，前端優先使用，無法解析時降級至關鍵字 regex 偵測。</p>
+
+  <h3>長期指標對照欄（B4）</h3>
+  <p>開盤情報頁面底部顯示四個長期指標快照，作為極短期新聞情緒的基準對照：</p>
+  <table>
+    <thead><tr><th>欄位</th><th>來源</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>危機雷達評分</td><td><code>/crisis/status</code></td><td>複合危機分數 + 標籤</td></tr>
+      <tr><td>殖利率曲線</td><td><code>/crisis/status</code> → trigger layer</td><td>T10Y3M 格式化值</td></tr>
+      <tr><td>HY 信用利差</td><td><code>/crisis/status</code> → amplification layer</td><td>HY OAS spread</td></tr>
+      <tr><td>達利機制</td><td><code>/dalio/status</code></td><td>當前 L2×L3 體制名稱 + 信心%</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <!-- ─── 19. 當日快報 ──────────────────────────────── -->
+  <h2 id="dailyreport">19. 當日快報系統 <span class="badge badge-new">● 已實作</span></h2>
+  <p>端點：<code>GET /report/daily</code>（今日快報，自動生成），<code>POST /report/daily/refresh</code>（強制重新生成），<code>GET /report/daily/list</code>（歷史日期清單），<code>GET /report/daily/{date}</code>（指定日期快報）。記憶體 TTL：3600s（1h）。存檔至 <code>reports/daily/YYYY-MM-DD.json</code>，永久保留。</p>
+
+  <h3>資料來源整合</h3>
+  <table>
+    <thead><tr><th>來源</th><th>Cache Key</th><th>取用欄位</th></tr></thead>
+    <tbody>
+      <tr><td>達利三層</td><td><code>dalio_status</code></td><td>layer1 state/confidence、layer2 state/confidence、layer3 state/confidence、regime</td></tr>
+      <tr><td>危機雷達</td><td><code>crisis_score</code></td><td>composite、analogy.period、analogy.similarity_pct、timeline_probs.p3_6m</td></tr>
+      <tr><td>開盤情報</td><td><code>news_intel</code></td><td>analysis（前300字）、sentiment、signal</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Groq 結構化輸出</h3>
+  <div class="formula">{
+  "title":          "當日主題（15字以內）",
+  "macro_env":      "總體環境判斷（50字以內）",
+  "risk_alerts":    ["風險1", "風險2", "風險3"],
+  "allocation": {
+    "equity":       "股票方向（高配/中性/低配 + 一句說明）",
+    "bond":         "債券方向",
+    "commodity":    "商品/黃金",
+    "cash":         "現金",
+    "alternative":  "另類資產"
+  },
+  "watch_this_week":["觀察重點1", "觀察重點2", "觀察重點3"],
+  "confidence":     "高" | "中" | "低"
+}</div>
+
+  <h3>自動排程</h3>
+  <p>Windows Task Scheduler 每日 22:00 執行 <code>scripts/daily_report_refresh.ps1</code>，POST <code>/report/daily/refresh</code>，結果寫入 <code>scripts/refresh.log</code>。前端「當日快報」Tab 支援歷史下拉選單，可查閱過往任意日期快報。</p>
+
+  <hr>
+
+  <!-- ─── 20. 可投資標的建議 ──────────────────────────── -->
+  <h2 id="invest">20. 可投資標的建議 <span class="badge badge-new">● 已實作</span></h2>
+  <p>端點：<code>GET /invest/ideas/{theme}</code>（12 個主題），<code>GET /invest/themes</code>（主題清單）。快取 TTL：900s（15 分鐘）。</p>
+  <p>定位：不是告訴投資者「可以投資黃金」，而是<strong>直接列出可操作的具體標的</strong>（代碼、名稱、即時報價、說明），讓投資者知道下一步實際選什麼。</p>
+
+  <h3>12 宏觀主題覆蓋</h3>
+  <div class="cols3">
+    <div class="card"><h3>🥇 黃金 gold</h3><p>GLD / IAU / GDX / GDXJ<br>NEM / AEM / GOLD / WPM / FNV</p></div>
+    <div class="card"><h3>💻 科技 tech</h3><p>QQQ / XLK / SOXX / ARKK<br>NVDA / MSFT / AAPL / AVGO / AMD</p></div>
+    <div class="card"><h3>🔬 半導體 semiconductor</h3><p>SOXX / SMH / XSD<br>NVDA / AVGO / AMD / TSM / QCOM</p></div>
+    <div class="card"><h3>🛡 防禦 defensive</h3><p>XLV / XLP / XLU / VPU<br>UNH / JNJ / PG / KO / NEE</p></div>
+    <div class="card"><h3>🏥 醫療 healthcare</h3><p>XLV / IBB / XBI<br>UNH / LLY / JNJ / ABT / MRK</p></div>
+    <div class="card"><h3>📄 債券 bond</h3><p>TLT / IEF / AGG / LQD / HYG / BND</p></div>
+    <div class="card"><h3>⛽ 能源 energy</h3><p>XLE / OIH / VDE<br>XOM / CVX / SLB / COP / EOG</p></div>
+    <div class="card"><h3>🏭 商品 commodity</h3><p>GSG / PDBC / GLD / SLV / USO<br>FCX / NEM / BHP / AA</p></div>
+    <div class="card"><h3>📈 美股大盤 equity</h3><p>SPY / VOO / VTI / IWM / QQQ<br>AAPL / MSFT / AMZN / NVDA / META</p></div>
+    <div class="card"><h3>🌏 新興市場 em</h3><p>EEM / VWO / EWT / MCHI / EWZ<br>TSM / PDD / BABA / VALE</p></div>
+    <div class="card"><h3>🏦 金融 finance</h3><p>XLF / KBE / KRE<br>JPM / BAC / GS / MS / BRK-B</p></div>
+    <div class="card"><h3>💵 現金替代 cash</h3><p>SHV / BIL / SGOV / TBIL</p></div>
+  </div>
+
+  <h3>整合位置</h3>
+  <table>
+    <thead><tr><th>Tab</th><th>位置</th><th>觸發方式</th></tr></thead>
+    <tbody>
+      <tr><td>投資哲學 → 宏觀HF</td><td>Layer 5 資產矩陣下方</td><td>點擊 12 個主題按鈕任一個</td></tr>
+      <tr><td>投資哲學 → 產業HF</td><td>ALL ASSETS OUTLOOK 下方</td><td>點擊主題按鈕，或點擊產業卡片自動帶入對應主題</td></tr>
+    </tbody>
+  </table>
+
+  <h3>報價取得方式</h3>
+  <div class="formula">yfinance.Tickers(all_tickers).tickers[t].history(period="5d")
+→ 取最近兩個交易日 Close 計算日漲跌幅
+→ price = Close[-1], change_1d = (Close[-1] - Close[-2]) / Close[-2] × 100%
+→ 快取 15 分鐘，「⟳ 重整報價」按鈕可強制刷新</div>
+
+  <p class="note">名稱模糊匹配：<code>resolve_theme(name)</code> 可將 L5 top_picks 的資產名稱（如「黃金」「科技」）自動映射至主題 key，供未來 L5 → 標的直連功能使用。</p>
+
+  <hr>
+
+  <h2 style="border:none; margin-top:0; font-size:1rem; color:var(--purple);">◌ 功能規劃路線圖</h2>
+  <table>
+    <thead><tr><th>功能</th><th>優先級</th><th>狀態</th><th>說明</th></tr></thead>
+    <tbody>
+      <tr><td>危機雷達：歷史相似度（B2）</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>10維向量 vs 8個歷史危機期 Euclidean 距離比對</td></tr>
+      <tr><td>危機雷達：時間軸機率（B3）</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>composite+倒掛月數+衰退機率動態計算4個時間視窗機率</td></tr>
+      <tr><td>開盤情報：達利機制對照（B4）</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>長期對照欄呼叫 /dalio/status 填入當前體制</td></tr>
+      <tr><td>開盤情報：Groq 結構化情緒（C2）</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>JSON 輸出含 sentiment/confidence/signal，fallback regex</td></tr>
+      <tr><td>危機雷達：data_sources 補齊（C3）</td><td>⭐</td><td><span class="status-done">● 已實作</span></td><td>加入 UNRATE/ICSA/CSUSHPINSA/HDTGPDUSQ163N/yfinance</td></tr>
+      <tr><td>達利宏觀：L1 世界秩序</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>GPR(FRED)+VIX+USD/CNH 代理指標，3指標加權評分，GDELT磁碟快取</td></tr>
+      <tr><td>L5 資產影響矩陣</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>12資產類 × 9宏觀情境靜態矩陣 + 當前L3行情高亮 + AI首選/迴避清單</td></tr>
+      <tr><td>PE 河流圖歷史 EPS</td><td>⭐⭐⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>用 quarterly EPS 建立真實歷史 TTM 序列</td></tr>
+      <tr><td>同業比較（Peer）</td><td>⭐⭐⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>PE/Growth 散點圖，識別相對估值機會</td></tr>
+      <tr><td>巴菲特估值框架</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>DCF + 護城河 + Owner Earnings + 10節研究報告 + 論點監控</td></tr>
+      <tr><td>產業 HF 框架</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>4 FRED產業（供需缺口）+ 8 ETF動能，12卡片+趨勢圖+AI單一訊號</td></tr>
+      <tr><td>成長機率模型</td><td>⭐⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>對稱衰退機率，正向成長機率評估</td></tr>
+      <tr><td>Fibonacci 工具</td><td>⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>技術分析輔助，Fib 回撤/延伸</td></tr>
+      <tr><td>當日快報系統</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>Groq 整合 L1–L3+危機+開盤情報 → JSON 快報，存檔 + 歷史查詢 + 22:00 排程</td></tr>
+      <tr><td>可投資標的建議</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>12主題 × ETF+個股清單 + yfinance 即時報價 + 一鍵跳轉分析</td></tr>
+      <tr><td>投資日誌（Notes）</td><td>⭐⭐</td><td><span class="status-done">● 已實作（已修復）</span></td><td>SQLAlchemy ORM 序列化問題修復，/notes CRUD 端點正常</td></tr>
+      <tr><td>大盤巴菲特指標</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>Wilshire 5000 市值 / GDP（FRED WILL5000INDFC），估值評級，S&P PE交叉參考</td></tr>
     </tbody>
   </table>
 
   <hr>
   <p style="color:var(--muted); font-size:0.8rem; text-align:center">
-    US-STOCK Intelligence Pro — 系統方法論文件 <span style="color:var(--orange)">v1.0</span><br>
+    US-STOCK Intelligence Pro — 系統方法論文件 <span style="color:var(--orange)">v4.0</span><br>
     技術棧：FastAPI · SQLite · Chart.js · LightweightCharts · Groq · FRED · yfinance · Finnhub<br>
+    <span style="color:var(--purple)">◌ 尚未開工</span> = 已規劃，設計稿確認中 &nbsp;|&nbsp;
+    <span style="color:var(--green)">● 已實作</span> = 線上可用<br><br>
     本系統為個人投資研究工具，不構成任何投資建議。
   </p>
 

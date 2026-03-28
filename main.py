@@ -14,7 +14,9 @@ from database import (
     Base, engine, SessionLocal,
     Note, Watchlist, MacroCache, MacroScenarioCache, EconomicEvent,
     EarningsEvent, CompanySummary, ResearchArticle, ArticleSource,
-    DailyMarketCommentary, NewsCache, BuffettReport
+    DailyMarketCommentary, NewsCache, BuffettReport,
+    ValuationScore, ValuationSignal, ValuationNews,
+    CapitalFlowSnapshot,
 )
 
 # ---------------------------------------------------------------------------
@@ -36,6 +38,14 @@ def migrate_db():
         except: pass
         try: cursor.execute("ALTER TABLE macro_scenario_cache ADD COLUMN macro_ai_summary TEXT")
         except: pass
+        try: cursor.execute("ALTER TABLE valuation_scores ADD COLUMN insight TEXT")
+        except: pass
+        try: cursor.execute("ALTER TABLE valuation_scores ADD COLUMN potential_price TEXT")
+        except: pass
+        # capital_flow_snapshots table
+        cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='capital_flow_snapshots'")
+        if not cursor.fetchone():
+            Base.metadata.tables['capital_flow_snapshots'].create(engine)
 
         new_tables = ['watchlist', 'macro_cache', 'macro_scenario_cache', 'economic_events', 'earnings_events']
         for table in new_tables:
@@ -134,7 +144,8 @@ app.add_middleware(
 # Include routers
 # ---------------------------------------------------------------------------
 
-from routers import stock, macro, market, calendar, ai_routes, buffett, dalio, crisis, news_intel, report, sector_hf, invest
+from routers import stock, macro, market, calendar, ai_routes, buffett, dalio, crisis, news_intel, report, sector_hf, invest, screener, scenario, capital_flow, compass
+from routers import valuation as valuation_router
 
 app.include_router(stock.router)
 app.include_router(macro.router)
@@ -148,6 +159,64 @@ app.include_router(news_intel.router)
 app.include_router(report.router)
 app.include_router(sector_hf.router)
 app.include_router(invest.router)
+app.include_router(valuation_router.router)
+app.include_router(screener.router)
+app.include_router(scenario.router)
+app.include_router(capital_flow.router)
+app.include_router(compass.router)
+
+# ---------------------------------------------------------------------------
+# Scheduler：每日凌晨 01:00 ET 自動跑所有公司估值
+# ---------------------------------------------------------------------------
+
+import logging
+_sched_logger = logging.getLogger("valuation_scheduler")
+
+try:
+    from apscheduler.schedulers.background import BackgroundScheduler
+    from apscheduler.triggers.cron import CronTrigger
+    import pytz
+
+    def _daily_valuation_job():
+        from routers.valuation_engine import SUPPORTED_TICKERS, run_valuation
+        _sched_logger.info("daily valuation job started")
+        for t in SUPPORTED_TICKERS:
+            try:
+                result = run_valuation(t)
+                _sched_logger.info("valuation %s → score=%s", t, result.get("score"))
+            except Exception as e:
+                _sched_logger.error("valuation %s failed: %s", t, e)
+
+    _scheduler = BackgroundScheduler(timezone=pytz.utc)
+    # 01:00 ET = 06:00 UTC（非夏令時）；用 06:05 以防萬一
+    _scheduler.add_job(
+        _daily_valuation_job,
+        CronTrigger(hour=6, minute=5, timezone=pytz.timezone("America/New_York")),
+        id="daily_valuation",
+        replace_existing=True,
+    )
+    # 22:00 台灣時間 = 14:00 UTC，美股收盤後約 1 小時
+    def _daily_capital_flow_job():
+        from routers.capital_flow import run_daily_capital_flow
+        try:
+            result = run_daily_capital_flow()
+            _sched_logger.info("capital_flow job done: %s", result)
+        except Exception as e:
+            _sched_logger.error("capital_flow job failed: %s", e)
+
+    _scheduler.add_job(
+        _daily_capital_flow_job,
+        CronTrigger(hour=14, minute=0, timezone=pytz.utc),
+        id="daily_capital_flow",
+        replace_existing=True,
+    )
+    _scheduler.start()
+    _sched_logger.info("valuation + capital_flow schedulers started")
+except ImportError:
+    _sched_logger.warning(
+        "APScheduler / pytz not installed；每日自動估值已停用。"
+        "請執行: pip install apscheduler pytz"
+    )
 
 # ---------------------------------------------------------------------------
 

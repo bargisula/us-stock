@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>US-STOCK PRO — 系統方法論 v4.0</title>
+<title>US-STOCK PRO — 系統方法論 v5.1</title>
 <style>
   :root {
     --bg: #05070a;
@@ -88,6 +88,7 @@
   .flow-arrow { color:var(--accent); font-size:1rem; padding:0 4px; }
   .status-done { color:var(--green); font-size:0.8em; font-weight:700; }
   .status-todo { color:var(--purple); font-size:0.8em; font-weight:700; }
+  .status-warn { color:#f59e0b; font-size:0.8em; font-weight:700; }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 </head>
@@ -97,7 +98,7 @@
   <h1>📊 US-STOCK PRO — 系統方法論</h1>
   <p class="subtitle">
     本文件說明 US-STOCK Intelligence Pro 的完整架構、所有模型邏輯、變數定義與計算公式。<br>
-    <span style="color:var(--orange)">v4.0</span> — 技術棧：FastAPI · SQLite · Single-Page HTML · Groq LLM · FRED API · fredapi · yfinance · Finnhub
+    <span style="color:var(--orange)">v5.1</span> — 技術棧：FastAPI · SQLite · Single-Page HTML · Groq LLM · FRED API · fredapi · yfinance · Finnhub · APScheduler
     &nbsp;|&nbsp; <span style="color:var(--green)">● 已實作</span>&nbsp; <span style="color:var(--purple)">◌ 規劃中</span>
   </p>
 
@@ -138,6 +139,11 @@
       <li><a href="#newsintel">18. 開盤情報系統 ✓</a></li>
       <li><a href="#dailyreport">19. 當日快報系統 ✓</a></li>
       <li><a href="#invest">20. 可投資標的建議 ✓</a></li>
+      <li><a href="#narrative-val">21. AI 敘事估值 ✓</a></li>
+      <li><a href="#　　eval-price">　　潛在價格推算 ◌</a></li>
+      <li><a href="#buffett-fund">22. 巴菲特基本分析估值 ◌</a></li>
+      <li><a href="#screener">23. 選股 Tab ◌</a></li>
+      <li><a href="#compass">24. 熱錢羅盤 ✓</a></li>
     </ul>
   </div>
 
@@ -174,6 +180,9 @@
       <tr><td><code>routers/report.py</code></td><td><code>/report/</code></td><td>當日快報：綜合 L1–L3 + 危機雷達 + 開盤情報 → Groq 生成 JSON 快報，存檔 reports/daily/YYYY-MM-DD.json，支援歷史查詢</td></tr>
       <tr><td><code>routers/sector_hf.py</code></td><td><code>/sector/</code></td><td>產業 HF：4 FRED 產業供需分析 + 8 ETF 動能軌，快照/趨勢/AI 輪動訊號（單一訊號）端點</td></tr>
       <tr><td><code>routers/invest.py</code></td><td><code>/invest/</code></td><td>可投資標的：12 宏觀主題 × ETF + 個股清單，yfinance 批次報價，15 分鐘快取</td></tr>
+      <tr><td><code>routers/valuation_engine.py</code></td><td>—（純邏輯）</td><td>AI 敘事估值引擎：COMPANY_CONFIGS、LLM 分析、評分計算、洞察生成、run_valuation 完整流程</td></tr>
+      <tr><td><code>routers/valuation.py</code></td><td><code>/valuation/</code></td><td>AI 敘事估值 API：companies / latest / history / signals / news / run（背景執行）</td></tr>
+      <tr><td><code>routers/compass.py</code></td><td><code>/compass/</code></td><td>熱錢羅盤：VIX 三規則 + 10Y 殖利率趨勢 + 11 板塊 ETF 估計資金流 → 三燈狀態 + 進場判斷，快取 30 分鐘</td></tr>
     </tbody>
   </table>
 
@@ -188,6 +197,9 @@
       <tr><td><code>watchlist</code></td><td>自選股清單</td><td>永久（手動增刪）</td></tr>
       <tr><td><code>company_summaries</code></td><td>AI 產生的個股研究摘要</td><td>TTL 24 小時</td></tr>
       <tr><td><code>buffett_reports</code></td><td>10節 AI 研究報告（含歷史版本）</td><td>永久保留，多版本可比對</td></tr>
+      <tr><td><code>valuation_scores</code></td><td>AI 敘事估值總分 + 維度拆解 + AI洞察文字</td><td>每次 run_valuation 新增一筆，保留全部歷史</td></tr>
+      <tr><td><code>valuation_signals</code></td><td>LLM 解析出的各維度信號分數（含原因）</td><td>永久累積；同維度取最近 5 筆平均用於計算</td></tr>
+      <tr><td><code>valuation_news</code></td><td>已分析新聞標題 + LLM JSON 結果</td><td>標題去重，避免重複分析</td></tr>
     </tbody>
   </table>
 
@@ -204,8 +216,12 @@
   DCF 安全邊際 → 護城河評分 → Owner Earnings → 10節 AI 研究報告
   問題：受益產業裡哪支股票被低估？
       ↓
+AI 敘事估值（個股研報 → 🧮 AI 敘事估值）— 已實作
+  新聞 LLM 評分 → 維度加權 → 總分 0-100 → AI 洞察 → 潛在價格推算（規劃中）
+  問題：受益個股的成長敘事是否已被市場定價？
+      ↓
 個股分析（Stock Tab）— 已實作
-  PE 河流圖 → 因子雷達 → 技術指標 → 獲利驚喜 → 同業比較（規劃中）</div>
+  PE 河流圖 → 因子雷達 → 技術指標 → 獲利驚喜 → 同業比較</div>
 
   <!-- ─── 2. 總體 HF 5層框架 ────────────────────────── -->
   <h2 id="hf">2. 總體 HF 5層框架 <span class="badge badge-new">L1–L4 已實作</span></h2>
@@ -381,7 +397,7 @@ selected = top_5(sorted by score desc)</div>
 }</div>
 
   <!-- L5 -->
-  <h2 id="l5" style="font-size:1rem; margin-top:32px;">L5 · 資產影響 <span class="badge badge-todo">尚未開工</span></h2>
+  <h2 id="l5" style="font-size:1rem; margin-top:32px;">L5 · 資產影響 <span class="badge badge-new">已實作</span></h2>
 
   <div class="todo">
     <strong>◌ 規劃中：L5 結構性資產影響矩陣</strong><br><br>
@@ -843,6 +859,7 @@ FOMC 日期：硬編碼 _FOMC_DATES 字典，2024–2027 年</div>
       <tr><td>記憶體 SimpleCache</td><td><code>sector_rotation</code></td><td>21600s（6h）</td><td>AI 單一輪動訊號（進攻/均衡/防禦）</td></tr>
       <tr><td>記憶體 SimpleCache</td><td><code>invest_ideas_{theme}</code></td><td>900s（15min）</td><td>12 主題可投資標的 + 即時報價</td></tr>
       <tr><td>記憶體 SimpleCache</td><td><code>daily_report</code></td><td>3600s（1h）</td><td>當日快報 JSON（備份於磁碟 reports/daily/）</td></tr>
+      <tr><td>記憶體 SimpleCache</td><td><code>compass_status</code></td><td>1800s（30min）</td><td>熱錢羅盤三維狀態：VIX/殖利率分析 + 11 ETF 資金流 + 判斷結論（含 30 日歷史序列供線圖）</td></tr>
       <tr><td>磁碟 JSON</td><td><code>macro_os/layer1/cache/gdelt_7day.json</code></td><td>24h</td><td>GDELT 7天事件趨勢，重啟後仍可讀取</td></tr>
       <tr><td>磁碟 JSON</td><td><code>reports/daily/YYYY-MM-DD.json</code></td><td>永久</td><td>當日快報歷史存檔，供歷史查詢</td></tr>
     </tbody>
@@ -1221,6 +1238,235 @@ p(+18–30M) = min(35,  3 + scale×25)</div>
 
   <hr>
 
+  <!-- ─── 21. AI 敘事估值 ───────────────────────────── -->
+  <h2 id="narrative-val">21. AI 敘事估值 <span class="badge badge-new">已實作</span></h2>
+  <p>入口：個股研報 tab 旁的 <code>▾</code> hover dropdown → 🧮 AI 敘事估值。支援 <strong>TSLA / MSFT / NVDA / PLTR / TSM</strong> 五家公司，每日凌晨 01:05 ET（APScheduler）自動更新，亦可手動觸發。</p>
+
+  <h3>公司維度設定（COMPANY_CONFIGS）</h3>
+  <table>
+    <thead><tr><th>公司</th><th>敘事維度（max）</th><th>基本面</th><th>風險</th><th>權重 F/N/R</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip chip-r">TSLA</span></td><td>fsd(15) · robotaxi(15) · optimus(15)</td><td>fundamental(30)</td><td>risk(10)</td><td>40% / 40% / 20%</td></tr>
+      <tr><td><span class="chip chip-b">MSFT</span></td><td>ai_comm(15) · azure(10) · narrative(5)</td><td>fundamental(30)</td><td>risk(10)</td><td>50% / 30% / 20%</td></tr>
+      <tr><td><span class="chip chip-g">NVDA</span></td><td>datacenter(15) · blackwell(10) · cuda(5)</td><td>fundamental(30)</td><td>risk(10)</td><td>40% / 50% / 10%</td></tr>
+      <tr><td><span class="chip chip-o">PLTR</span></td><td>aip_growth(15) · gov_contracts(10) · narrative(5)</td><td>fundamental(30)</td><td>risk(10)</td><td>30% / 60% / 10%</td></tr>
+      <tr><td><span class="chip chip-c">TSM</span></td><td>node_progress(15) · cowos(10) · geo_risk(5)</td><td>fundamental(30)</td><td>risk(10)</td><td>50% / 30% / 20%</td></tr>
+    </tbody>
+  </table>
+
+  <h3>估值流程 <code>run_valuation(ticker)</code></h3>
+  <div class="formula">① fetch_yf_news(ticker, limit=8)          — yfinance.Ticker.news，取最新 8 則
+② fetch_financials(ticker)                 — yfinance.financials，取 revenue_yoy / gross_margin
+③ 去重（比對 valuation_news 現有標題）
+④ analyze_news_llm(new_news, fin_data)     — 呼叫 Groq LLaMA-3.3-70b，解析 JSON 各維度分數
+⑤ 存入 valuation_signals / valuation_news
+⑥ compute_score(all_signals)              — 重算所有歷史信號 → 總分
+⑦ generate_insight(score, breakdown)      — Groq 生成 2-3 句繁中洞察
+⑧ 存入 valuation_scores（含 insight）</div>
+
+  <h3>評分計算 <code>compute_score(ticker, signals)</code></h3>
+  <div class="formula">同維度取最近 5 筆平均（dim_avg）
+↓
+各維度標準化：norm = dim_avg / dim_max × 100（上限 100）
+↓
+分三類取平均：
+  narrative_avg   = mean(所有 narrative 維度 norm)
+  fundamental_avg = mean(所有 fundamental 維度 norm)
+  risk_avg        = mean(所有 risk 維度 norm)
+↓
+加權合計（依公司 weights）：
+  total = fundamental_avg × w_f + narrative_avg × w_n + risk_avg × w_r
+  ∈ [0, 100]</div>
+
+  <h3>分數解讀</h3>
+  <div class="cols3">
+    <div class="card" style="border-top:3px solid #48bb78;">
+      <h3 style="color:#48bb78;">≥ 70 強勢</h3>
+      <p>敘事與基本面雙強，市場對公司願景高度認可，估值溢價具備支撐。</p>
+    </div>
+    <div class="card" style="border-top:3px solid #ecc94b;">
+      <h3 style="color:#ecc94b;">40–70 中性</h3>
+      <p>某些維度尚未兌現，市場觀望；需注意哪類（敘事/基本面）為拖累項。</p>
+    </div>
+    <div class="card" style="border-top:3px solid #fc8181;">
+      <h3 style="color:#fc8181;">&lt; 40 偏弱</h3>
+      <p>核心敘事受挫或財務惡化，估值溢價面臨壓縮風險。</p>
+    </div>
+  </div>
+
+  <h3>AI 洞察生成 <code>generate_insight()</code></h3>
+  <p>在評分計算完成後，自動將各維度分數、三類加權平均與公司設定送入 Groq，要求輸出 120 字以內的繁中洞察，點名強/弱維度並說明對整體估值的含義。例：</p>
+  <div class="note">
+    「Tesla 基本面尚可（50分），但 FSD、Robotaxi、Optimus 三項核心敘事維度均僅獲 33 分，顯示市場對自動駕駛與機器人商業化進程持觀望態度，敘事溢價不足拖累整體評級至中性（43.3分），短期需觀察 FSD 法規突破或 Robotaxi 商業化里程碑以帶動重新定價。」
+  </div>
+
+  <h3>API 端點一覽（prefix: <code>/valuation</code>）</h3>
+  <table>
+    <thead><tr><th>端點</th><th>說明</th><th>快取</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /companies</code></td><td>所有公司維度設定與權重</td><td>—</td></tr>
+      <tr><td><code>GET /{ticker}/latest</code></td><td>最新評分 + breakdown + AI洞察</td><td>600s</td></tr>
+      <tr><td><code>GET /{ticker}/history?limit=30</code></td><td>歷史評分時序（舊→新）</td><td>—</td></tr>
+      <tr><td><code>GET /{ticker}/signals?limit=20</code></td><td>最近 LLM 信號（含 reason）</td><td>—</td></tr>
+      <tr><td><code>GET /{ticker}/news?limit=5</code></td><td>最近已分析新聞 + LLM JSON</td><td>—</td></tr>
+      <tr><td><code>POST /{ticker}/run</code></td><td>觸發完整估值流程（背景執行），立即回傳 accepted</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="eval-price">◌ 潛在價格推算（規劃中）</h3>
+  <div class="todo">
+    <strong>📌 功能構想：敘事分數 → 隱含潛在價格</strong><br><br>
+    核心邏輯：以「完全兌現分數（100分）對應某基準倍數」為錨，根據當前敘事分數推算合理估值區間。
+    <br><br>
+    <strong>方法一：敘事倍數調整法</strong><br>
+    <code>目標本益比 = 基礎PE × (1 + 敘事溢價係數 × narrative_score / 100)</code><br>
+    其中敘事溢價係數由公司歷史 narrative PE premium 標定（例：TSLA 敘事溢價區間 0–2.0×）<br>
+    <code>潛在價格 = 目標PE × 未來12月預估EPS</code>
+    <br><br>
+    <strong>方法二：情境加權 DCF</strong><br>
+    根據 narrative_score 動態調整三個情境（牛/基/熊）的發生機率：<br>
+    <code>P_bull = narrative_score / 100 × 0.5 + 0.1</code><br>
+    <code>P_base = 0.5 − |narrative_score − 50| / 200</code><br>
+    <code>潛在價格 = P_bull × DCF_bull + P_base × DCF_base + P_bear × DCF_bear</code>
+    <br><br>
+    <strong>所需額外資料：</strong> 分析師 EPS 共識（yfinance <code>analyst_price_targets</code>）、歷史 PE band、公司 FCF yield 基準<br>
+    <strong>輸出格式：</strong> 潛在價格區間（悲觀/中性/樂觀）+ 當前價格對比 + 隱含上漲空間%
+  </div>
+
+  <hr>
+
+  <!-- ─── 22. 巴菲特基本分析估值 ───────────────────── -->
+  <h2 id="buffett-fund">22. 巴菲特基本分析估值 <span class="badge badge-todo">規劃中</span></h2>
+  <p>現有「巴菲特 Tab」已實作 DCF + 護城河 + 10節 AI 研究報告，本章描述進一步強化的<strong>純基本分析估值框架</strong>——以財務報表數字為唯一輸入，計算多種估值方法的加權合理價。</p>
+
+  <h3>估值方法組合（規劃）</h3>
+  <table>
+    <thead><tr><th>方法</th><th>公式概要</th><th>適用公司</th><th>權重（預設）</th></tr></thead>
+    <tbody>
+      <tr><td>DCF（已實作）</td><td>FCF × 成長折現 / WACC</td><td>穩定現金流</td><td>35%</td></tr>
+      <tr><td>Owner Earnings DCF</td><td>(Net Income + D&A − CapEx) × 折現</td><td>重資本製造業</td><td>20%</td></tr>
+      <tr><td>EV/EBITDA 倍數法</td><td>EV = EBITDA × 產業中位數倍數</td><td>週期股、能源</td><td>20%</td></tr>
+      <tr><td>PEG 合理PE推算</td><td>合理PE = 成長率 × PEG_target（1.0–1.5）</td><td>成長股</td><td>15%</td></tr>
+      <tr><td>淨資產倍數（P/B）</td><td>合理價 = BV/share × 目標P/B</td><td>金融、資產重</td><td>10%</td></tr>
+    </tbody>
+  </table>
+
+  <div class="formula">加權合理價 = Σ(方法_i 估值 × 方法_i 權重)
+安全邊際價 = 加權合理價 × (1 − 安全邊際%)  ←  預設 25%（巴菲特標準）
+訊號邏輯：
+  當前價 ≤ 安全邊際價  → ✓ 買入
+  當前價 ≤ 合理價      → △ 留意
+  合理價 < 當前價 ≤ 合理價×1.2 → ─ 合理
+  當前價 > 合理價×1.2  → ✕ 高估</div>
+
+  <h3>財務品質護城河評分（強化版）</h3>
+  <div class="cols">
+    <div class="card">
+      <h3>量化護城河指標</h3>
+      <ul style="color:var(--muted);font-size:0.86rem;line-height:2;">
+        <li>ROIC 連續 5 年 &gt; WACC → +2 分</li>
+        <li>毛利率 &gt; 40% 且穩定（σ &lt; 3%）→ +2 分</li>
+        <li>FCF Margin &gt; 15% → +2 分</li>
+        <li>Debt/EBITDA &lt; 2.0 → +1 分</li>
+        <li>營收 CAGR 5yr &gt; 10% → +1 分</li>
+        <li>研發費用比率 vs 產業 → +0~2 分</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>新增輸出欄位（規劃）</h3>
+      <ul style="color:var(--muted);font-size:0.86rem;line-height:2;">
+        <li>各方法獨立估值 → 顯示估值分佈區間</li>
+        <li>ROIC vs WACC 趨勢圖（5年）</li>
+        <li>再投資率 = Growth / ROIC</li>
+        <li>隱含 Terminal Growth Rate 反推</li>
+        <li>敏感度分析：WACC ±1% × g ±1% 矩陣</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="todo">
+    <strong>📌 實作優先順序</strong><br>
+    1. 在現有 <code>routers/buffett.py</code> 的報告生成流程中，加入 EV/EBITDA、PEG、P/B 三種方法的數值計算<br>
+    2. 新增 <code>GET /buffett/multi-val/{symbol}</code> 端點回傳各方法估值 + 加權合理價<br>
+    3. 前端在「巴菲特 Tab」的個股報告卡片下方，增加「估值方法分佈圖」（橫軸：各方法估值，當前價標線）<br>
+    4. 最終與 AI 敘事估值整合：合理價 × 敘事係數 → 敘事調整後目標價
+  </div>
+
+  <hr>
+
+  <!-- ─── 23. 選股 Tab ────────────────────────────── -->
+  <h2 id="screener">23. 選股 Tab <span class="badge badge-todo">規劃中</span></h2>
+  <p>獨立 Tab（<code>switchTab('screener')</code>），以「由上而下條件式篩選」為核心，整合宏觀環境、產業輪動、基本面與技術面，輸出可立即分析的個股短名單。</p>
+
+  <h3>篩選層次架構</h3>
+  <div class="cols3">
+    <div class="card" style="border-top:3px solid var(--accent);">
+      <h3 style="color:var(--accent);">第一層：宏觀過濾</h3>
+      <p>根據當前 HF L1 象限（擴張/過熱/滯脹/衰退）自動設定產業偏好權重；景氣偏弱時提升防禦股評分，景氣擴張時提升成長股評分。</p>
+      <span class="status-todo">◌ 規劃中</span>
+    </div>
+    <div class="card" style="border-top:3px solid var(--yellow);">
+      <h3 style="color:var(--yellow);">第二層：產業 + 估值</h3>
+      <p>用戶選擇目標產業 → 從預設宇宙（約 300 支美股）中，依 P/E、P/B、EV/EBITDA 相對產業中位數排名篩選前 30%。</p>
+      <span class="status-todo">◌ 規劃中</span>
+    </div>
+    <div class="card" style="border-top:3px solid var(--green);">
+      <h3 style="color:var(--green);">第三層：動能 + 技術</h3>
+      <p>52W 高低位、RSI 超賣（&lt;40）或突破（&gt;60）、MA 多頭排列（5&gt;20&gt;60），過濾出符合當下市場節奏的個股。</p>
+      <span class="status-todo">◌ 規劃中</span>
+    </div>
+  </div>
+
+  <h3>選股條件面板（UI 規劃）</h3>
+  <table>
+    <thead><tr><th>條件類型</th><th>參數</th><th>預設值</th><th>資料來源</th></tr></thead>
+    <tbody>
+      <tr><td>市值區間</td><td>Large / Mid / Small Cap</td><td>Large+Mid</td><td>yfinance <code>info.marketCap</code></td></tr>
+      <tr><td>P/E 範圍</td><td>min～max</td><td>0～50</td><td>yfinance <code>info.trailingPE</code></td></tr>
+      <tr><td>毛利率下限</td><td>%</td><td>20%</td><td>yfinance <code>financials</code></td></tr>
+      <tr><td>EPS 成長率</td><td>YoY%，下限</td><td>5%</td><td>yfinance</td></tr>
+      <tr><td>負債比率上限</td><td>D/E</td><td>2.0</td><td>yfinance <code>info.debtToEquity</code></td></tr>
+      <tr><td>RSI 區間</td><td>14日 RSI</td><td>30–70</td><td>計算自 yfinance history</td></tr>
+      <tr><td>MA 排列</td><td>多頭 / 空頭 / 任意</td><td>任意</td><td>計算自 yfinance history</td></tr>
+      <tr><td>AI 敘事評分</td><td>下限（僅支援名單 5 檔）</td><td>≥ 50</td><td><code>/valuation/{ticker}/latest</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>後端設計（規劃）</h3>
+  <div class="formula">股票宇宙：預定義 ~300 支美股清單（S&P 500 部分 + 主題股）
+快取策略：yfinance 批次抓取，每日盤後快取一次（04:00 UTC），TTL 20 小時
+
+端點：
+  GET  /screener/run?pe_max=50&gm_min=20&rsi_min=30&rsi_max=70&...
+  → 同步執行（結果 &lt; 3 秒，批次快取保障速度）
+  → 回傳：[{ticker, name, sector, pe, pb, gm, eps_growth, rsi, ma_align, val_score}]
+
+  GET  /screener/universe   → 取得當前宇宙清單與最後快取時間
+  POST /screener/refresh    → 強制重抓（耗時，背景執行）</div>
+
+  <h3>前端輸出格式（規劃）</h3>
+  <div class="cols">
+    <div class="card">
+      <h3>結果列表</h3>
+      <p>可排序表格，欄位：Ticker / 公司名 / 產業 / P/E / 毛利率 / EPS成長 / RSI / MA排列 / 敘事評分（若支援）/ 一鍵跳轉個股研報</p>
+    </div>
+    <div class="card">
+      <h3>AI 精選摘要</h3>
+      <p>篩選結果送入 Groq，輸出「本次宏觀環境下最值得關注的 3 支個股」推薦理由，結合 HF L1 當前象限說明邏輯。</p>
+    </div>
+  </div>
+
+  <div class="todo">
+    <strong>📌 實作優先順序</strong><br>
+    1. 建立 <code>scripts/build_universe.py</code>，定義 ~300 支宇宙清單並存入 <code>screener_universe</code> 表<br>
+    2. 新增 <code>routers/screener.py</code>，批次抓取基本面 + 技術面數據，寫入 <code>screener_cache</code> 表<br>
+    3. 實作 <code>GET /screener/run</code> 多條件過濾端點<br>
+    4. 前端新增 <code>screener</code> Tab，左側條件面板 + 右側結果表格<br>
+    5. 整合：當用戶點擊結果行 → <code>switchTab('stock')</code> + <code>searchStock(ticker)</code>
+  </div>
+
+  <hr>
+
   <h2 style="border:none; margin-top:0; font-size:1rem; color:var(--purple);">◌ 功能規劃路線圖</h2>
   <table>
     <thead><tr><th>功能</th><th>優先級</th><th>狀態</th><th>說明</th></tr></thead>
@@ -1232,25 +1478,139 @@ p(+18–30M) = min(35,  3 + scale×25)</div>
       <tr><td>危機雷達：data_sources 補齊（C3）</td><td>⭐</td><td><span class="status-done">● 已實作</span></td><td>加入 UNRATE/ICSA/CSUSHPINSA/HDTGPDUSQ163N/yfinance</td></tr>
       <tr><td>達利宏觀：L1 世界秩序</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>GPR(FRED)+VIX+USD/CNH 代理指標，3指標加權評分，GDELT磁碟快取</td></tr>
       <tr><td>L5 資產影響矩陣</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>12資產類 × 9宏觀情境靜態矩陣 + 當前L3行情高亮 + AI首選/迴避清單</td></tr>
-      <tr><td>PE 河流圖歷史 EPS</td><td>⭐⭐⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>用 quarterly EPS 建立真實歷史 TTM 序列</td></tr>
-      <tr><td>同業比較（Peer）</td><td>⭐⭐⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>PE/Growth 散點圖，識別相對估值機會</td></tr>
+      <tr><td>PE 河流圖歷史 EPS</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>quarterly_income_stmt 建立 TTM 序列，income_stmt 年報 EPS 補歷史，動態年份標籤 + Annual EPS History 側欄</td></tr>
+      <tr><td>同業比較（Peer）</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>靜態 9 組同業表 + sector 自動歸組 fallback；PE/PB/EV-EBITDA/ROE/成長率比較表 + PEG 散點圖</td></tr>
       <tr><td>巴菲特估值框架</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>DCF + 護城河 + Owner Earnings + 10節研究報告 + 論點監控</td></tr>
       <tr><td>產業 HF 框架</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>4 FRED產業（供需缺口）+ 8 ETF動能，12卡片+趨勢圖+AI單一訊號</td></tr>
-      <tr><td>成長機率模型</td><td>⭐⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>對稱衰退機率，正向成長機率評估</td></tr>
-      <tr><td>Fibonacci 工具</td><td>⭐</td><td><span class="status-todo">◌ 尚未開工</span></td><td>技術分析輔助，Fib 回撤/延伸</td></tr>
+      <tr><td>成長機率模型</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>歷史 EPS／營收成長率常態分佈模型，輸出 P(>0%) / P(>10%) / P(&lt;-10%) 三段機率 + 分析師預估</td></tr>
+      <tr><td>Fibonacci 工具</td><td>⭐</td><td><span class="status-done">● 已實作</span></td><td>自動偵測區間高低點，計算回撤 (0–1.0) 及延伸 (1.272–2.618) 水位，支援手動覆寫 + 迷你圖 + 4 個區間切換</td></tr>
       <tr><td>當日快報系統</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>Groq 整合 L1–L3+危機+開盤情報 → JSON 快報，存檔 + 歷史查詢 + 22:00 排程</td></tr>
       <tr><td>可投資標的建議</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>12主題 × ETF+個股清單 + yfinance 即時報價 + 一鍵跳轉分析</td></tr>
       <tr><td>投資日誌（Notes）</td><td>⭐⭐</td><td><span class="status-done">● 已實作（已修復）</span></td><td>SQLAlchemy ORM 序列化問題修復，/notes CRUD 端點正常</td></tr>
-      <tr><td>大盤巴菲特指標</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>Wilshire 5000 市值 / GDP（FRED WILL5000INDFC），估值評級，S&P PE交叉參考</td></tr>
+      <tr><td>大盤巴菲特指標</td><td>⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>Fed Z.1 <code>NCBEILQ027S</code>（企業股票市值，$M）/ GDP（$B）；原 WILL5000INDFC 系列已被 FRED 下架，已遷移至 NCBEILQ027S。評級帶重新校準（80/130/170/240%），歷史參考點同步更新。S&amp;P TTM PE 從 yfinance 取得。</td></tr>
+      <tr><td>AI 敘事估值核心引擎</td><td>⭐⭐⭐</td><td><span class="status-done">● 已實作</span></td><td>TSLA/MSFT/NVDA/PLTR/TSM 五家；LLM 新聞評分→維度加權→0-100 分→AI洞察；APScheduler 每日 01:05 ET 自動更新；hover dropdown 入口；評分環+維度bar+歷史折線+信號+新聞卡片</td></tr>
+      <tr><td>敘事估值潛在價格推算</td><td>⭐⭐⭐</td><td><span class="status-todo">◌ 規劃中</span></td><td>敘事倍數調整法（narrative_score 調整目標PE）+ 情境加權DCF（P_bull/base/bear 由分數動態決定）→ 輸出悲觀/中性/樂觀三段潛在價 + 當前價對比 + 隱含上漲空間%</td></tr>
+      <tr><td>巴菲特基本分析估值（多方法加權）</td><td>⭐⭐</td><td><span class="status-todo">◌ 規劃中</span></td><td>DCF + Owner Earnings + EV/EBITDA + PEG合理PE + P/B 五方法加權合理價；安全邊際 25%；ROIC vs WACC 趨勢；估值分佈區間圖；最終與敘事估值整合為「敘事調整後目標價」</td></tr>
+      <tr><td>選股 Tab（Screener）</td><td>⭐⭐⭐</td><td><span class="status-todo">◌ 規劃中</span></td><td>三層過濾：宏觀象限自動權重 → 估值條件（PE/PB/毛利率/EPS成長）→ 技術條件（RSI/MA排列）；~300支宇宙清單；AI精選摘要；結果一鍵跳轉個股研報</td></tr>
     </tbody>
   </table>
 
+  <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.25);border-radius:8px;padding:14px 18px;margin-top:16px;font-size:0.82rem;color:#94a3b8;line-height:1.9;">
+    <span style="color:#f59e0b;font-weight:700;">⚠ 外部 API 依賴說明</span><br>
+    <b style="color:#e6edf3;">FRED_API_KEY</b>（免費申請：<code>fred.stlouisfed.org</code>）：需配置於 <code>.env</code>，以下功能依賴此 Key——<br>
+    &nbsp;&nbsp;• <b>大盤巴菲特指標</b>：<code>NCBEILQ027S</code>（企業股票市值）+ <code>GDP</code>。注意：原 <code>WILL5000INDFC</code> 已於 2025 年被 FRED 下架。<br>
+    &nbsp;&nbsp;• <b>危機雷達</b>：T10Y3M / T10Y2Y / STLFSI / HY 利差 / 衰退機率 / 失業率等序列<br>
+    &nbsp;&nbsp;• <b>達利宏觀 L1–L3</b>：GDPDEF / UNRATE / FRED GPR 代理指標<br>
+    <b style="color:#e6edf3;">GROQ_API_KEY</b>：未設定時 AI 快報、AI 摘要、巴菲特研究報告等所有 LLM 功能不可用。<br>
+    <b style="color:#e6edf3;">FINNHUB_API_KEY</b>：未設定時個股新聞與獲利驚喜端點回傳 HTTP 503。
+  </div>
+
+  <!-- ─── 24. 熱錢羅盤 ──────────────────────────────────── -->
+  <h2 id="compass">24. 熱錢羅盤（Hot Money Compass） <span class="badge badge-new">● 已實作</span></h2>
+  <p>端點：<code>GET /compass/status</code>（<code>?refresh=true</code> 強制更新），快取 TTL 1800s（30 分鐘）。整合於「板塊地圖」頁籤最上方，原有板塊熱力圖保持不動。</p>
+  <p>框架來源：「不預測、不賭行情，跟隨資金移動方向操作」——以溫度、方向、可信度三維度判斷市場狀態，在財報季後觀察是否出現方向性變化，三燈互相印證才進場。</p>
+
+  <h3>三維度架構</h3>
+  <div class="cols3">
+    <div class="card">
+      <h3>🌡️ 宏觀溫度（溫度燈）</h3>
+      <p>同時追蹤 VIX 與 10Y 美債殖利率，判斷市場風險偏好是升溫還是降溫。</p>
+      <table>
+        <thead><tr><th>規則</th><th>條件</th><th>燈號</th></tr></thead>
+        <tbody>
+          <tr><td>高位警戒</td><td>VIX 連續 3 日 &gt; 20</td><td><span class="chip chip-r">🔴 警戒</span></td></tr>
+          <tr><td>回落訊號</td><td>VIX 從 20 日高點回落 ≥ 15%，且連續 ≥ 2 日</td><td><span class="chip chip-g">🟢 正常</span></td></tr>
+          <tr><td>高位鈍化</td><td>VIX &gt; 20 但未明顯回落</td><td><span class="chip chip-y">🟡 注意</span></td></tr>
+          <tr><td>殖利率走高</td><td>10Y 5 日斜率 &gt; 0.02（持續走高）</td><td><span class="chip chip-r">🔴 警戒</span></td></tr>
+          <tr><td>殖利率走弱</td><td>10Y 5 日斜率 &lt; −0.02（轉折走弱）</td><td><span class="chip chip-g">🟢 正常</span></td></tr>
+        </tbody>
+      </table>
+      <p>前端顯示 VIX 與 10Y 各一條 30 日 SVG 折線圖（面積填色），顏色跟燈號狀態同步。</p>
+    </div>
+    <div class="card">
+      <h3>📡 資金方向（方向燈）</h3>
+      <p>11 個板塊 ETF 各計算「估計資金流」，以流量大小排序，判斷防禦/進攻輪動。</p>
+      <div class="formula">估計資金流（M USD）= 今日漲跌幅 / 100 × totalAssets
+AUM 來源：yfinance Ticker.info["totalAssets"]（ETF 基金規模）
+
+板塊分類：
+  防禦：XLP / XLV / XLU / XLRE（景氣下行時相對抗跌）
+  進攻：XLK / XLF / XLY / XLC（風險偏好高時領漲）
+  中性：XLI / XLE / XLB（受景氣與商品價格雙重驅動）</div>
+      <p><b>輪動判斷邏輯：</b></p>
+      <ul style="color:var(--muted);font-size:0.88rem;padding-left:18px;line-height:2;">
+        <li>前三名中 ≥ 2 個防禦 且 後三名中 ≥ 2 個進攻 → 防禦性輪動 🔴</li>
+        <li>進攻類總流量 &gt; 0 且防禦類總流量 &lt; 0 → 進攻性輪動 🟢</li>
+        <li>防禦類總流量 &gt; 0 且進攻類總流量 &lt; 0 → 防禦性輪動 🔴</li>
+        <li>其他 → 方向混沌 🟡</li>
+      </ul>
+      <div class="warn">⚠ <code>totalAssets</code> 為 yfinance 快照值，非每日即時 AUM；估計流量反映漲跌幅對資金規模的影響幅度，非真實申購贖回數據。</div>
+    </div>
+    <div class="card">
+      <h3>✅ 羅盤可信度（可信度燈）</h3>
+      <p>評估溫度燈與方向燈的訊號一致性，決定整體判斷的可信程度。</p>
+      <table>
+        <thead><tr><th>條件</th><th>可信度</th></tr></thead>
+        <tbody>
+          <tr><td>溫度 🔴 且方向 🔴</td><td><span class="chip chip-r">訊號收斂（一致看空）</span></td></tr>
+          <tr><td>溫度 🟢 且方向 🟢 且 VIX 回落訊號成立</td><td><span class="chip chip-g">訊號收斂（一致看多）</span></td></tr>
+          <tr><td>溫度 🟢 且 VIX 回落成立（方向混沌）</td><td><span class="chip chip-y">部分印證</span></td></tr>
+          <tr><td>其他組合</td><td><span class="chip chip-y">訊號分歧</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>綜合判斷邏輯（Verdict）</h3>
+  <table>
+    <thead><tr><th>條件</th><th>判斷</th><th>建議工具</th></tr></thead>
+    <tbody>
+      <tr><td>三燈中 ≥ 2 個 🔴</td><td><span class="neg">縮手觀望</span></td><td>提高現金比重，暫避槓桿 ETF（TQQQ）</td></tr>
+      <tr><td>VIX 回落訊號成立 且 殖利率平/弱 且方向燈非 🔴</td><td><span class="pos">留意進場時機</span></td><td>可小量試探 QQQ / SMH，設好止損位</td></tr>
+      <tr><td>三燈中 1 個 🔴</td><td><span class="val">謹慎觀察</span></td><td>VOO 防禦過渡，避免集中進攻板塊</td></tr>
+      <tr><td>三燈均非 🔴</td><td><span class="pos">可持續持倉</span></td><td>維持 QQQ / SMH 部位，隨板塊輪動調整</td></tr>
+    </tbody>
+  </table>
+
+  <h3>API 端點與回傳結構</h3>
+  <div class="formula">GET /compass/status?refresh=false
+
+回傳 JSON：
+{
+  "temperature": {
+    "lamp": "red" | "yellow" | "green" | "grey",
+    "vix":  { "current", "peak_20d", "drop_pct", "consec_below", "three_above",
+              "recovery", "signal", "lamp", "history": [float×30] },
+    "yield": { "current", "slope_5d", "trend", "lamp", "history": [float×30] }
+  },
+  "direction": {
+    "lamp": "...",  "rotation": "defensive"|"offensive"|"mixed",
+    "rotation_zh": "...",  "def_flow_m": float,  "off_flow_m": float,
+    "sectors": [{ "etf", "zh", "type", "pct_change", "aum_b", "flow_m" }, ...]
+  },
+  "credibility": { "lamp": "...", "label": "..." },
+  "verdict":     { "verdict", "ready", "tool", "summary", "color", "icon" },
+  "generated_at": "YYYY-MM-DD HH:MM"
+}</div>
+
+  <h3>前端實作</h3>
+  <p>函數 <code>loadCompass(refresh)</code>，切換至「板塊地圖」Tab 時自動觸發（<code>_compassLoaded</code> flag 防重複載入）。</p>
+  <ul style="color:var(--muted);font-size:0.88rem;padding-left:18px;line-height:2;">
+    <li>三燈卡片：深色背景（對應燈號色調）+ 發光圓點 + 狀態標籤</li>
+    <li>溫度卡片內含 VIX / 10Y 雙欄 SVG 折線圖（30 日，面積漸層填色，尾端標記當前值）</li>
+    <li>總結卡片：大圖示 + 判斷文字 + 建議工具標籤 + 詳細說明句</li>
+    <li>板塊分類說明列：防禦/進攻/中性定義一行呈現</li>
+    <li>ETF 資金流排行表：11 行，含 ETF 代號、板塊、今日漲跌、AUM、估計流量、長條圖</li>
+  </ul>
+  <div class="note">板塊地圖原有的熱力圖（今日/本週/本月切換 + 點擊查看個股）保持不動，熱錢羅盤加在上方，以分隔線區隔。</div>
+
   <hr>
   <p style="color:var(--muted); font-size:0.8rem; text-align:center">
-    US-STOCK Intelligence Pro — 系統方法論文件 <span style="color:var(--orange)">v4.0</span><br>
+    US-STOCK Intelligence Pro — 系統方法論文件 <span style="color:var(--orange)">v5.1</span><br>
     技術棧：FastAPI · SQLite · Chart.js · LightweightCharts · Groq · FRED · yfinance · Finnhub<br>
-    <span style="color:var(--purple)">◌ 尚未開工</span> = 已規劃，設計稿確認中 &nbsp;|&nbsp;
-    <span style="color:var(--green)">● 已實作</span> = 線上可用<br><br>
+    <span style="color:var(--purple)">◌ 尚未開工</span> = 已規劃 &nbsp;|&nbsp;
+    <span style="color:var(--green)">● 已實作</span> = 線上可用 &nbsp;|&nbsp;
+    <span style="color:#f59e0b;">⚠ 需 FRED Key</span> = 程式完整，待 API Key 配置<br><br>
     本系統為個人投資研究工具，不構成任何投資建議。
   </p>
 
